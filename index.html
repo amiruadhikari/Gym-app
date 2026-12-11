@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gym Plan</title>
+<meta name="theme-color" content="#1f4fd1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131a);--ink:light-dark(#14171c,#eef0f4);--mut:light-dark(#5a6270,#a3abb8);--far:light-dark(#a9b0bb,#5b6474);--card:light-dark(#f3f4f7,#1a1f2a);--line:light-dark(#dde0e6,#2a3140);--blue:light-dark(#1f4fd1,#6b93ff);--band:light-dark(#1f4fd1,#17318a);--eq:light-dark(#c9ced6,#3a4252);--red:#e23b2e;--yel:#f5c518;--tab:calc(64px + env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(var(--tab) + 20px)}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pad{padding:18px max(16px,env(safe-area-inset-left))}.wrap{max-width:1100px;margin:0 auto}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:var(--blue);transition:width .4s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-left)) 16px}
+.top h1{font-size:34px}
+.goal{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px;font:700 20px "Barlow Condensed";white-space:nowrap}
+.top .bar{background:rgba(255,255,255,.22)}.top .bar i{background:var(--yel)}
+.gsub{margin-top:6px;font-size:14px;color:#dfe6ff}
+
+/* views */
+.view{display:none}.view.on{display:block}
+
+/* workout */
+.days{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.chip{flex:none;min-height:52px;min-width:72px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);text-align:left;line-height:1.15}
+.chip b{display:block;font:700 19px "Barlow Condensed"}.chip span{font-size:13px;color:var(--mut)}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}.chip[aria-pressed=true] span{color:#dfe6ff}
+.chip.today b::after{content:" •";color:var(--red)}
+.dhead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.dhead h2{font-size:clamp(30px,5vw,42px)}.dhead p{margin:4px 0 0;color:var(--mut)}
+.dp{min-width:180px;flex:1;max-width:320px}.dp small{display:block;margin-top:4px;color:var(--mut);font-size:14px;text-align:right}
+.note{background:var(--card);border-left:4px solid var(--yel);border-radius:8px;padding:10px 14px;margin:0 0 16px;font-size:15px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr))}
+.ex{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;background:var(--card);border-radius:16px;padding:14px}
+.ex.done{outline:2px solid var(--blue)}
+.fig2{background:var(--bg);border-radius:12px;aspect-ratio:200/170;align-self:start}
+.fig2 svg{width:100%;height:100%;display:block}
+.fig2 polyline{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.fig2 .nr{stroke:var(--ink)}.fig2 .fr{stroke:var(--far)}.fig2 .to{stroke:var(--ink);stroke-width:10}.fig2 .h{fill:var(--ink)}
+.fig2 .tq{fill:var(--ink)}.fig2 .eq{fill:var(--eq)}.fig2 .eqL{stroke:var(--eq);stroke-width:6}.fig2 .fl{stroke:var(--line);stroke-width:2}
+.fig2 .pr{fill:var(--blue)}.fig2 .prL{stroke:var(--blue);stroke-width:4}.fig2 .pl{fill:var(--blue);stroke:var(--ink);stroke-width:2}.fig2 .cb{stroke:var(--mut);stroke-width:1.5}
+.ex h3{font-size:24px}.rx{margin:2px 0 6px;font-weight:600;color:var(--blue)}.rx span{color:var(--mut);font-weight:400}
+.ex ul{margin:0 0 10px;padding-left:18px;font-size:15px}.ex li{margin:2px 0}
+.last{font-size:14px;color:var(--mut);margin:-4px 0 8px}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.set{min-width:44px;height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:600}
+.set[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mut)}
+.wt{width:84px;height:44px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.rb{height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap}
+.ghost{height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:none;font-weight:600}
+.fin{margin-top:14px;background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.fin b{font:700 22px "Barlow Condensed"}
+@media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr)}.fig2{max-width:210px;width:100%;justify-self:center}}
+
+/* progress + guide */
+.sec{margin-bottom:22px}.sec>h2{font-size:28px;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border-radius:14px;padding:12px}
+.tile b{display:block;font:700 30px/1 "Barlow Condensed";color:var(--blue);white-space:nowrap}.tile span{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border-radius:16px;padding:14px 16px}
+.fig{position:relative;height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Barlow,sans-serif;fill:var(--mut)}
+.logf{display:flex;gap:8px;margin:12px 0 6px}
+.list{list-style:none;padding:0;margin:0}.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.list li:last-child{border:0}.list button{border:0;background:none;color:var(--mut);min-width:44px;min-height:36px}
+.cal{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:5px;align-items:center;font-size:13px;color:var(--mut)}
+.cal i{aspect-ratio:1;border-radius:6px;background:var(--bg);border:1px solid var(--line);max-height:34px}
+.cal i.y{background:var(--blue);border-color:var(--blue)}.cal i.t{outline:2px solid var(--red);outline-offset:1px}
+.lift{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:center}
+.lift small{display:block;color:var(--mut)}.lift b{white-space:nowrap;text-align:right}
+.spark{width:90px;height:28px}.spark polyline{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.up{color:#1a9b4b}.empty{color:var(--mut);font-size:15px;margin:4px 0}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card h3{font-size:24px;margin-bottom:6px}.card ul{margin:0;padding-left:18px}.card li{margin:4px 0}
+.big{font:700 28px "Barlow Condensed";color:var(--blue);white-space:nowrap}
+
+/* timer + tabbar */
+.tmr{position:fixed;left:50%;bottom:calc(var(--tab) + 10px);transform:translate(-50%,40px);opacity:0;pointer-events:none;transition:.3s;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items:center;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.3);width:min(92vw,360px)}
+.tmr.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.tmr b{font:700 34px "Barlow Condensed";min-width:72px;font-variant-numeric:tabular-nums}
+.tmr span{flex:1;font-size:15px}.tmr button{height:44px;border:0;border-radius:10px;padding:0 12px;background:var(--red);color:#fff;font-weight:600}
+.tabs{position:fixed;left:0;right:0;bottom:0;height:var(--tab);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:10}
+.tabs button{border:0;background:none;display:grid;place-items:center;align-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut)}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected=true]{color:var(--blue)}
+.hint{background:var(--yel);color:#14171c;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px;display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>My gym plan</h1>
+  <div class="goal"><span>96 kg</span><div class="bar"><i id="gbar" style="width:0%"></i></div><span>75 kg</span></div>
+  <div class="gsub" id="gsub">Log a weigh-in on the Progress tab.</div>
+</div></header>
+
+<section class="view on" id="v-workout">
+  <nav class="days scroll" id="days" aria-label="Training days"></nav>
+  <div class="pad"><div class="wrap">
+    <p class="hint" id="hint">To install: tap <b>Share</b> then <b>Add to Home Screen</b>. Your progress is saved on this phone.</p>
+    <div id="day"></div>
+  </div></div>
+</section>
+
+<section class="view" id="v-progress"><div class="pad"><div class="wrap">
+  <div class="sec"><div class="tiles" id="tiles"></div></div>
+  <div class="sec"><h2>Body weight</h2><div class="card">
+    <div class="fig"><svg id="wchart" aria-label="Body weight over time"></svg></div>
+    <form class="logf" id="logf"><input class="wt" id="logw" type="number" step="0.1" min="30" max="250" inputmode="decimal" placeholder="Today's weight, kg" aria-label="Weight in kg" style="flex:1"><button class="rb" type="submit">Add</button></form>
+    <ul class="list" id="logl"></ul>
+  </div></div>
+  <div class="sec"><h2>Consistency</h2><div class="card"><div class="cal" id="cal"></div></div></div>
+  <div class="sec"><h2>Lifts</h2><div class="card"><ul class="list" id="lifts"></ul></div></div>
+  <div class="sec"><h2>Backup</h2><div class="card">
+    <p class="empty" style="margin-bottom:10px">Everything is stored on this phone only. Save a backup now and then, and use it to restore on a new phone.</p>
+    <div class="row"><button class="rb" type="button" id="exp">Save backup</button><label class="ghost" style="display:inline-flex;align-items:center;color:var(--ink)">Restore<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="ghost" type="button" id="wipe">Clear all data</button></div>
+  </div></div>
+</div></div></section>
+
+<section class="view" id="v-guide"><div class="pad"><div class="wrap">
+  <div class="cols">
+    <div class="card"><h3>Getting stronger</h3><ul>
+      <li>Choose a weight where the last rep feels hard but you still have 1–2 reps left.</li>
+      <li>Once every set hits the top of the rep range, go up a little next session.</li>
+      <li>Rest about 90 s on big lifts and about 60 s on small ones.</li>
+      <li>Good form beats heavy weight, every time.</li></ul></div>
+    <div class="card"><h3>Food and steps</h3>
+      <p style="margin:0"><span class="big">2,000–2,200</span> kcal a day<br><span class="big">130–150 g</span> protein a day<br><span class="big">8–10k</span> steps a day</p>
+      <ul><li>If the weekly average hasn't dropped after 2–3 weeks, cut about 150 kcal.</li><li>Aim to lose 0.5–0.75 kg a week.</li></ul></div>
+    <div class="card"><h3>Each session</h3><ul>
+      <li>5 min warm-up, then 1–2 light sets of the first exercise.</li>
+      <li>Lifting takes about 45 min; finish with a 10–15 min incline walk.</li>
+      <li>Short on time? Skip the walk, not the weights.</li></ul></div>
+    <div class="card"><h3>Every 4 weeks</h3><ul>
+      <li>Measure your waist and take progress photos.</li>
+      <li>Compare the weekly average weight, not single days.</li>
+      <li>Ask gym staff to check your form on new lifts.</li></ul></div>
+  </div>
+</div></div></section>
+
+<div class="tmr" id="tmr" role="status" aria-live="polite"><b id="tt">1:30</b><span id="tl">Resting…</span><button id="tc" type="button">Stop</button></div>
+
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-v="workout" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>Workout</button>
+  <button type="button" role="tab" data-v="progress" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Progress</button>
+  <button type="button" role="tab" data-v="guide" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Guide</button>
+</nav>
+
+<script>
+{
+const A={
+squat:{pr:['kb'],a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[114,50],[114,50]]},b:{p:[80,114],t:35,h:[[120,88],[120,88]]}},
+legpress:{k:[[-.4,-1],[-.4,-1]],pr:['plat'],s:[['L',30,100,92,130],['L',60,118,60,148]],nf:0,a:{p:[80,120],t:-55,f:[[112,100],[112,100]],h:[[84,122],[84,122]]},b:{f:[[138,86],[138,86]]}},
+hinge:{pr:['bar'],a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[102,84],[102,84]]},b:{p:[84,84],t:75,h:[[128,120],[128,120]]}},
+lunge:{k:[[1,0],[.3,1]],pr:['db'],a:{p:[100,82],t:0,f:[[120,146],[78,146]],h:[[100,86],[100,86]]},b:{p:[98,112],f:[[120,146],[72,146]],h:[[98,116],[98,116]]}},
+bulg:{k:[[1,0],[0,1]],pr:['db'],s:[['r',30,118,40,28]],a:{p:[96,84],t:5,f:[[118,146],[60,116]],h:[[100,88],[100,88]]},b:{p:[92,114],t:10,h:[[100,118],[100,118]]}},
+bench:{k:[[.3,-1],[.3,-1]],e:[[-.3,1],[-.3,1]],pr:['db'],s:[['r',44,116,92,7],['r',54,123,5,23],['r',122,123,5,23]],a:{p:[66,112],t:90,f:[[40,146],[40,146]],h:[[110,64],[110,64]]},b:{h:[[112,100],[112,100]]}},
+incline:{k:[[.3,-1],[.3,-1]],e:[[-.5,1],[-.5,1]],pr:['db'],s:[['L',64,121,104,97],['L',40,122,72,122],['r',60,124,5,22]],a:{p:[70,114],t:58,f:[[40,146],[40,146]],h:[[120,44],[120,44]]},b:{h:[[116,84],[116,84]]}},
+ohp:{k:[[1,-.3],[1,-.3]],e:[[.2,1],[.2,1]],pr:['db'],s:[['r',76,116,40,6],['r',93,122,6,24],['L',84,116,84,56]],a:{p:[96,112],t:0,f:[[126,146],[126,146]],h:[[106,58],[106,58]]},b:{h:[[100,20],[100,20]]}},
+lateral:{k:[[-1,0],[1,0]],pr:['db'],a:{p:[100,82],t:0,w:14,f:[[92,146],[108,146]],h:[[84,86],[116,86]]},b:{h:[[40,48],[160,48]]}},
+pulldown:{k:[[-1,0],[1,0]],e:[[-1,.6],[1,.6]],pr:['wbar'],s:[['r',78,116,44,6],['r',97,122,6,24]],a:{p:[100,112],t:0,w:14,f:[[86,146],[114,146]],h:[[72,22],[128,22]]},b:{h:[[72,66],[128,66]]}},
+pullup:{nf:1,k:[[-.3,0],[.3,0]],e:[[-1,.4],[1,.4]],s:[['L',40,12,160,12]],a:{p:[100,102],t:0,w:14,f:[[92,160],[108,160]],h:[[70,12],[130,12]]},b:{p:[100,72],f:[[92,130],[108,130]]}},
+row:{k:[[0,-1],[0,-1]],e:[[-1,0],[-1,0]],pr:[['cab',[164,104]]],s:[['r',40,122,60,6],['r',66,128,6,18],['L',134,104,134,134]],a:{p:[70,118],t:12,f:[[126,120],[126,120]],h:[[116,100],[116,100]]},b:{t:-8,h:[[84,100],[84,100]]}},
+bentrow:{e:[[-.6,-1],[-.6,-1]],pr:['db'],a:{p:[82,84],t:70,f:[[100,146],[100,146]],h:[[122,118],[122,118]]},b:{h:[[106,92],[106,92]]}},
+fly:{k:[[-1,0],[1,0]],e:[[-1,.3],[1,.3]],pr:[['cab2',[[10,28],[190,28]]]],a:{p:[100,82],t:0,w:14,f:[[92,146],[108,146]],h:[[40,52],[160,52]]},b:{h:[[96,74],[104,74]]}},
+pushdown:{e:[[-.2,1],[-.2,1]],pr:[['cab',[124,0]]],a:{p:[100,82],t:8,f:[[100,146],[100,146]],h:[[118,54],[118,54]]},b:{h:[[112,86],[112,86]]}},
+curl:{e:[[-.1,1],[-.1,1]],pr:['db'],a:{p:[100,82],t:0,f:[[100,146],[100,146]],h:[[102,86],[102,86]]},b:{h:[[112,44],[112,44]]}},
+facepull:{e:[[-1,.2],[-1,.2]],pr:[['cab',[184,38]]],a:{p:[100,82],t:-5,f:[[96,146],[108,146]],h:[[142,40],[142,40]]},b:{h:[[108,30],[108,30]]}},
+plank:{T:3.6,k:[[0,1],[0,1]],e:[[-.3,1],[-.3,1]],a:{p:[88,126],t:76,f:[[24,146],[24,146]],h:[[154,145],[154,145]]},b:{p:[88,122]}},
+hipthrust:{k:[[.3,-1],[.3,-1]],pr:['bar'],s:[['r',14,108,40,38]],a:{p:[90,134],t:-51,f:[[124,146],[124,146]],h:[[92,128],[92,128]]},b:{p:[98,108],t:-86,h:[[100,102],[100,102]]}},
+legcurl:{k:[[0,1],[0,1]],pr:['pad'],s:[['r',20,112,120,6],['r',30,118,5,28],['r',124,118,5,28]],a:{p:[82,106],t:-90,f:[[148,108],[148,108]],h:[[30,124],[30,124]]},b:{f:[[108,74],[108,74]]}},
+legext:{k:[[1,-1],[1,-1]],pr:['pad'],s:[['r',66,116,50,6],['L',70,116,62,64],['r',88,122,6,24]],a:{p:[90,112],t:-10,f:[[112,146],[112,146]],h:[[88,120],[88,120]]},b:{f:[[154,100],[154,100]]}},
+calf:{toe:1,pr:['db'],a:{p:[100,82],t:0,f:[[100,146],[100,146]],h:[[100,86],[100,86]]},b:{p:[100,74],f:[[100,138],[100,138]],h:[[100,78],[100,78]]}},
+backext:{hr:1,k:[[0,1],[0,1]],s:[['L',62,148,100,100],['L',40,148,62,148],['c',101,94,7],['c',40,128,5]],a:{p:[100,86],t:150,f:[[42,122],[42,122]],h:[[0,0],[0,0]]},b:{t:95}},
+kneeraise:{nf:1,k:[[1,-1],[1,-1]],s:[['L',70,4,130,4]],a:{p:[100,96],t:0,f:[[100,164],[100,164]],h:[[100,4],[100,4]]},b:{p:[98,92],t:-6,f:[[128,104],[128,104]]}},
+pushup:{k:[[0,1],[0,1]],e:[[-1,-.4],[-1,-.4]],a:{p:[86,116],t:70,f:[[24,146],[24,146]],h:[[140,146],[140,146]]},b:{p:[86,132],t:82}},
+cardio:{T:1.3,e:[[-.2,1],[-.2,1]],s:[['r',50,150,110,6]],a:{p:[100,82],t:6,f:[[116,146],[86,146]],h:[[112,80],[88,84]]},b:{f:[[86,146],[116,146]],h:[[88,84],[112,80]]}}
+};
+const W=[
+{d:'Mon',n:'Upper A',f:'Back, chest, shoulders, arms',fin:'10–15 min incline walk',x:[
+ ['Lat pulldown','pulldown',3,'8–12',90,['Chest up, pull the bar to your upper chest','Drive your elbows down to your sides','Let it rise slowly, no swinging']],
+ ['Dumbbell bench press','bench',3,'8–12',90,['Feet flat, shoulder blades squeezed together','Lower to chest level, elbows at about 45°','Press up and slightly in']],
+ ['Seated cable row','row',3,'10–12',90,['Sit tall with a slight knee bend','Pull the handle to your belly, squeeze your shoulder blades','Reach forward without rounding your back']],
+ ['Dumbbell shoulder press','ohp',3,'10–12',90,['Back on the pad, core tight','Start at ear height, press straight up','Don’t arch your lower back']],
+ ['Lateral raise','lateral',3,'12–15',60,['Small bend in the elbows','Lift to shoulder height, no higher','Go light and slow']],
+ ['Cable triceps pushdown','pushdown',2,'12–15',60,['Elbows pinned to your sides','Push until your arms are straight','Only your forearms move']]]},
+{d:'Tue',n:'Lower A',f:'Legs, glutes, core',fin:'10–15 min incline walk',x:[
+ ['Goblet squat','squat',3,'8–12',90,['Hold one dumbbell at your chest','Sit down between your heels, chest up','Push through your whole foot to stand','Swap for leg press if your back complains']],
+ ['Romanian deadlift','hinge',3,'8–12',90,['Soft knees, push your hips back','Keep the bar close to your legs','Stop at a hamstring stretch, back flat']],
+ ['Walking lunges','lunge',2,'10 each leg',90,['Long step, back knee toward the floor','Front knee follows your toes','Push through the front heel']],
+ ['Lying leg curl','legcurl',3,'10–15',60,['Hips pressed into the pad','Curl your heels toward your glutes','Lower over 2–3 seconds']],
+ ['Calf raise','calf',3,'12–15',60,['Rise as high as you can','Pause 1 second at the top','Full stretch at the bottom']],
+ ['Plank','plank',3,'30–45 s',60,['Elbows under shoulders','Squeeze glutes, straight line head to heels','Keep breathing']]]},
+{d:'Wed',n:'Active rest',f:'Recovery day',rest:1,x:[
+ ['Easy walk','cardio',1,'30–45 min',0,['Comfortable pace, you can chat','Outside or on the treadmill','Counts toward your daily steps']]]},
+{d:'Thu',n:'Upper B',f:'Chest, back, shoulders, arms',fin:'10–15 min incline walk',x:[
+ ['Incline dumbbell press','incline',3,'8–12',90,['Bench at 30–45°','Lower to your upper chest','Press up without clanking the dumbbells']],
+ ['Dumbbell row','bentrow',3,'10–12',90,['Hinge forward with a flat back (or use a chest-supported row)','Pull the dumbbells to your hips','Lower all the way down']],
+ ['Assisted pull-up','pullup',3,'8–12',90,['Use the assisted machine, or a close-grip pulldown','Pull your chest toward the bar','Lower slowly to a full hang']],
+ ['Cable fly','fly',2,'12–15',60,['Lock a slight bend in your elbows','Bring hands together like hugging a big tree','Feel the chest stretch on the way back']],
+ ['Face pull','facepull',3,'12–15',60,['Rope at face height','Pull toward your eyes, elbows high','Squeeze the backs of your shoulders']],
+ ['Dumbbell curl','curl',2,'10–12',60,['Elbows still at your sides','Curl up, squeeze, lower slowly','No swinging']]]},
+{d:'Fri',n:'Lower B',f:'Glutes, legs, core',fin:'10–15 min incline walk',x:[
+ ['Hip thrust','hipthrust',3,'8–12',90,['Upper back on the bench edge, feet flat','Drive your hips up until your body is flat','Squeeze glutes for 1 second, chin tucked']],
+ ['Leg press','legpress',3,'10–15',90,['Feet shoulder-width on the platform','Lower until knees are about 90°','Don’t lock your knees at the top']],
+ ['Bulgarian split squat','bulg',2,'8–10 each leg',90,['Back foot up on the bench','Drop straight down','Hold a rail for balance at first']],
+ ['Leg extension','legext',2,'12–15',60,['Knee lined up with the machine pivot','Straighten fully and squeeze','Lower with control']],
+ ['Back extension','backext',2,'12',60,['Pad at your hip bones','Lower with a flat back','Rise to a straight line, not past it']],
+ ['Hanging knee raise','kneeraise',3,'10–12',60,['Hang still, no swinging','Bring your knees toward your chest','Use the captain’s chair if hanging is hard']]]},
+{d:'Sat',n:'Full body',f:'Strength plus conditioning',x:[
+ ['Leg press','legpress',3,'10',90,['Feet shoulder-width on the platform','Lower until knees are about 90°','Don’t lock your knees']],
+ ['Lat pulldown','pulldown',3,'10',90,['Chest up, bar to upper chest','Elbows down to your sides','Control it back up']],
+ ['Push-ups','pushup',3,'as many as you can',60,['Hands under shoulders','Body in one straight line','Hands on a bench if full ones are too hard']],
+ ['Intervals','cardio',1,'15–20 min',0,['Bike or incline treadmill','30 s hard, 60 s easy, repeat','Hard means you can’t hold a chat']]]},
+{d:'Sun',n:'Rest',f:'Full rest',rest:1,x:[
+ ['Optional walk','cardio',1,'20–30 min',0,['Only if you feel like it','Gentle stretching is fine too','Sleep well: it’s when you recover']]]}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const nice=s=>pd(s).toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+const START=96,GOAL=75,KEY='gymapp';
+let S={w:{},d:{},log:[],lifts:{},sess:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&typeof o==='object')S={...S,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const now=new Date(),TODAY=iso(now),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)),wk=iso(mon);
+const today=(now.getDay()+6)%7;let cur=today;
+const key=(i,j)=>`${wk}|${i}|${j}`;
+
+/* stick-figure engine */
+const lp=(a,b,p)=>typeof a==='number'?a+(b-a)*p:a.map((v,i)=>lp(v,b[i],p));
+function ik(a,b,l1,l2,pr){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;const ux=dx/d,uy=dy/d;d=Math.min(Math.max(d,Math.abs(l1-l2)+2),l1+l2-.5);
+ const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x)),px=-uy,py=ux;
+ const c1=[a[0]+ux*x+px*h,a[1]+uy*x+py*h],c2=[a[0]+ux*x-px*h,a[1]+uy*x-py*h];
+ const s1=(c1[0]-a[0])*pr[0]+(c1[1]-a[1])*pr[1],s2=(c2[0]-a[0])*pr[0]+(c2[1]-a[1])*pr[1];
+ return[s1>=s2?c1:c2,[a[0]+ux*d,a[1]+uy*d]]}
+const pl=(pts,c)=>`<polyline class="${c}" points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"/>`;
+function draw(svg,p){
+ const D=A[svg.dataset.a],a=D.a,b={...a,...D.b},P={};
+ for(const k of['p','t','w','f','h'])P[k]=lp(a[k]??0,b[k]??0,p);
+ const r=P.t*Math.PI/180,w=P.w||0,dir=[Math.sin(r),-Math.cos(r)],hip=P.p,sh=[hip[0]+44*dir[0],hip[1]+44*dir[1]];
+ const hips=[[hip[0]-w*.6,hip[1]],[hip[0]+w*.6,hip[1]]],shs=[[sh[0]-w,sh[1]],[sh[0]+w,sh[1]]];
+ const head=[sh[0]+dir[0]*14,sh[1]+dir[1]*14],K=D.k||[[1,0],[1,0]],E=D.e||[[0,1],[0,1]];
+ const H=D.hr?shs.map(s=>[s[0]+(hip[0]-sh[0])*.3,s[1]+(hip[1]-sh[1])*.3]):P.h;
+ const leg=[0,1].map(i=>ik(hips[i],P.f[i],34,34,K[i])),arm=[0,1].map(i=>ik(shs[i],H[i],26,24,E[i]));
+ const hand=arm.map(x=>x[1]),ank=leg.map(x=>x[1]);
+ let o=D.nf?'':pl([[8,150],[192,150]],'fl');
+ for(const s of D.s||[])o+=s[0]==='r'?`<rect class="eq" x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="2"/>`:s[0]==='c'?`<circle class="eq" cx="${s[1]}" cy="${s[2]}" r="${s[3]}"/>`:pl([[s[1],s[2]],[s[3],s[4]]],'eqL');
+ const foot=i=>{const q=ank[i];return D.toe?[q[0]+12,148]:w?[q[0]+(i?4:-4),q[1]+2]:[q[0]+10,q[1]+2]};
+ const limbs=i=>{const c=(w||!i)?'nr':'fr';return pl([hips[i],leg[i][0],ank[i],foot(i)],c)+pl([shs[i],arm[i][0],hand[i]],c)};
+ o+=limbs(1);
+ o+=w?`<polygon class="tq" points="${[hips[0],hips[1],shs[1],shs[0]].map(q=>q.join(',')).join(' ')}"/>`+pl([shs[0],shs[1]],'to'):pl([hip,sh],'to');
+ o+=`<circle class="h" cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="9"/>`+limbs(0);
+ for(const pr of D.pr||[]){const t=Array.isArray(pr)?pr[0]:pr;
+  if(t==='db')for(const q of(w?hand:[hand[0]]))o+=`<rect class="pr" x="${q[0]-10}" y="${q[1]-4}" width="20" height="8" rx="3"/>`;
+  if(t==='kb')o+=`<rect class="pr" x="${hand[0][0]-4}" y="${hand[0][1]-6}" width="8" height="22" rx="3"/>`;
+  if(t==='bar')o+=`<circle class="pl" cx="${hand[0][0]}" cy="${hand[0][1]}" r="13"/>`;
+  if(t==='pad')o+=`<circle class="pr" cx="${ank[0][0]}" cy="${ank[0][1]}" r="6"/>`;
+  if(t==='wbar'){const m=[(hand[0][0]+hand[1][0])/2,hand[0][1]];o+=pl([m,[100,0]],'cb')+pl([[hand[0][0]-8,hand[0][1]],[hand[1][0]+8,hand[1][1]]],'prL')}
+  if(t==='cab')o+=pl([hand[0],pr[1]],'cb')+`<circle class="pr" cx="${hand[0][0]}" cy="${hand[0][1]}" r="4"/>`;
+  if(t==='cab2')hand.forEach((q,i)=>{o+=pl([q,pr[1][i]],'cb')+`<circle class="pr" cx="${q[0]}" cy="${q[1]}" r="4"/>`});
+  if(t==='plat'){const f=P.f[0],dx=f[0]-hip[0],dy=f[1]-hip[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,c=[f[0]+ux*5,f[1]+uy*5];o+=pl([[c[0]-uy*18,c[1]+ux*18],[c[0]+uy*18,c[1]-ux*18]],'prL')}
+ }
+ svg.innerHTML=o}
+
+
+
+
+/* workout */
+function nav(){$('#days').innerHTML=W.map((x,i)=>`<button type="button" class="chip${i===today?' today':''}" data-d="${i}" aria-pressed="${i===cur}"><b>${x.d}</b><span>${x.n}</span></button>`).join('')}
+function dayCount(i){let t=0,d=0;W[i].x.forEach((e,j)=>{t+=e[2];d+=(S.d[key(i,j)]||[]).filter(Boolean).length});return[d,t]}
+function render(){const D=W[cur];const[done,tot]=dayCount(cur);
+ const cards=D.x.map((e,j)=>{const st=S.d[key(cur,j)]||[];const n=e[2];const dn=st.filter(Boolean).length;
+  const btns=n===1?`<button type="button" class="set" data-j="${j}" data-s="0" aria-pressed="${!!st[0]}">${st[0]?'Done ✓':'Mark done'}</button>`:Array.from({length:n},(_,s)=>`<button type="button" class="set" data-j="${j}" data-s="${s}" aria-pressed="${!!st[s]}" aria-label="Set ${s+1}">${st[s]?'✓':'Set '+(s+1)}</button>`).join('');
+  const h=S.lifts[e[0]]||[],prev=h.filter(x=>x.date!==TODAY).slice(-1)[0];
+  const tools=e[4]?`${prev?`<p class="last">Last time: ${esc(prev.kg)} kg on ${nice(prev.date)}</p>`:''}<div class="row"><label>Weight <input class="wt" data-n="${esc(e[0])}" type="number" step="0.5" min="0" inputmode="decimal" value="${esc(S.w[e[0]]??'')}" aria-label="${esc(e[0])} weight in kg"> kg</label><button type="button" class="rb" data-r="${e[4]}">Rest ${e[4]} s</button></div>`:'';
+  return`<article class="ex${dn>=n?' done':''}"><div class="fig2"><svg viewBox="0 0 200 170" data-a="${e[1]}" role="img" aria-label="Animated demo of ${esc(e[0])}"></svg></div><div><h3>${esc(e[0])}</h3><p class="rx">${n>1?n+' × ':''}${esc(e[3])}${e[4]?` <span>· rest ${e[4]} s</span>`:''}</p><ul>${e[5].map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="sets">${btns}</div>${tools}</div></article>`}).join('');
+ $('#day').innerHTML=`<div class="dhead"><div><h2>${D.d} · ${D.n}</h2><p>${D.f}${D.rest?'':' · about 55–60 min'}</p></div><div class="dp"><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div><small>${done} of ${tot} ${tot===1?'item':'sets'} done this week</small></div></div>`
+  +(D.rest?'':`<p class="note"><b>Warm-up:</b> 5 min easy bike or walk, then 1–2 light sets of the first exercise.</p>`)
+  +`<div class="grid">${cards}</div>`
+  +`<div class="fin"><span>${D.fin?`<b>Finisher</b> · ${D.fin}`:'<b>Recovery</b> · eat your protein and get to bed on time'}</span><button type="button" class="ghost" id="rst">Reset this day</button></div>`;
+ live.clear();io.disconnect();document.querySelectorAll('#day svg').forEach(s=>{draw(s,red?1:0);if(!red)io.observe(s)})}
+function logSession(){const[d,t]=dayCount(cur);if(d>0)S.sess[TODAY]={day:W[cur].d,done:d,tot:t};else if(S.sess[TODAY]&&S.sess[TODAY].day===W[cur].d)delete S.sess[TODAY]}
+
+const red=matchMedia('(prefers-reduced-motion: reduce)').matches;const live=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?live.add(e.target):live.delete(e.target)));
+function loop(ts){if(!document.hidden)for(const s of live){if(!s.isConnected){live.delete(s);continue}const T=(A[s.dataset.a].T||2.6)*1000;draw(s,(1-Math.cos(2*Math.PI*ts/T))/2)}requestAnimationFrame(loop)}
+if(!red)requestAnimationFrame(loop);
+
+/* progress */
+function header(){const last=S.log.length?S.log[S.log.length-1].kg:START;
+ $('#gbar').style.width=Math.max(0,Math.min(100,(START-last)/(START-GOAL)*100))+'%';
+ $('#gsub').textContent=S.log.length?`Now ${last} kg · ${(START-last).toFixed(1)} kg down · ${Math.max(0,last-GOAL).toFixed(1)} kg to go`:'Log a weigh-in on the Progress tab.'}
+function progress(){
+ const wkDays=new Set(Object.keys(S.sess).filter(d=>d>=wk&&S.sess[d].done>0));
+ const total=Object.values(S.sess).filter(s=>s.done>0).length;
+ const last=S.log.length?S.log[S.log.length-1].kg:START;
+ $('#tiles').innerHTML=[[`${wkDays.size}/5`,'this week'],[total,'total workouts'],[`${(START-last).toFixed(1)} kg`,'lost so far']].map(t=>`<div class="tile"><b>${esc(t[0])}</b><span>${t[1]}</span></div>`).join('');
+ $('#logl').innerHTML=S.log.length?S.log.slice().reverse().slice(0,8).map(e=>`<li><span>${nice(e.date)}</span><span><b>${esc(e.kg)} kg</b><button type="button" data-del="${esc(e.date)}" aria-label="Delete entry">✕</button></span></li>`).join(''):'<li class="empty">No weigh-ins yet. Add your first one above.</li>';
+ let c='<span></span>'+['M','T','W','T','F','S','S'].map(x=>`<span style="text-align:center">${x}</span>`).join('');
+ for(let w=7;w>=0;w--){const m=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-7*w);c+=`<span>${nice(iso(m))}</span>`;
+  for(let d=0;d<7;d++){const day=iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+d));const s=S.sess[day];c+=`<i class="${s&&s.done>0?'y':''}${day===TODAY?' t':''}" title="${day}"></i>`}}
+ $('#cal').innerHTML=c;
+ const names=Object.keys(S.lifts).filter(n=>S.lifts[n].length);
+ $('#lifts').innerHTML=names.length?names.map(n=>{const h=S.lifts[n],f=h[0].kg,l=h[h.length-1].kg,ch=l-f;
+  const mn=Math.min(...h.map(x=>x.kg)),mx=Math.max(...h.map(x=>x.kg)),sp=h.length>1?h.map((x,i)=>`${(i/(h.length-1)*86+2).toFixed(1)},${(26-(mx>mn?(x.kg-mn)/(mx-mn):.5)*22).toFixed(1)}`).join(' '):'';
+  return`<li class="lift"><span>${esc(n)}<small>${h.length} session${h.length>1?'s':''} logged</small></span><svg class="spark" viewBox="0 0 90 28">${sp?`<polyline points="${sp}"/>`:''}</svg><b>${esc(l)} kg${ch?`<small class="${ch>0?'up':''}">${ch>0?'+':''}${+ch.toFixed(1)} kg</small>`:''}</b></li>`}).join(''):'<li class="empty">Type the weight you use on an exercise and it will show up here.</li>';
+ chart()}
+function chart(){const s=$('#wchart'),W2=s.clientWidth,H=s.clientHeight;if(!W2)return;
+ const L=S.log;const pts=[{date:L.length?L[0].date:TODAY,kg:START,ghost:1},...L];
+ const t0=pd(pts[0].date).getTime(),t1=Math.max(pd(pts[pts.length-1].date).getTime(),t0+864e5*14);
+ const lo=Math.min(GOAL-1,...pts.map(p=>p.kg)),hi=Math.max(START+1,...pts.map(p=>p.kg));
+ const ml=34,mr=10,mt=10,mb=24,x=d=>ml+(pd(d).getTime()-t0)/(t1-t0)*(W2-ml-mr),y=k=>mt+(hi-k)/(hi-lo)*(H-mt-mb);
+ let o='';for(const k of[START,85,GOAL])o+=`<line x1="${ml}" x2="${W2-mr}" y1="${y(k)}" y2="${y(k)}" stroke="var(--line)" ${k===GOAL?'stroke-dasharray="5 5" stroke="var(--red)"':''}/><text x="0" y="${y(k)+4}">${k}</text>`;
+ o+=`<text x="${W2-mr}" y="${y(GOAL)-6}" text-anchor="end" style="fill:var(--red)">goal</text>`;
+ if(L.length){const line=L.map(p=>`${x(p.date).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' ');
+  o+=`<polyline points="${line}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+L.map(p=>`<circle cx="${x(p.date)}" cy="${y(p.kg)}" r="4" fill="var(--blue)"/>`).join('');
+  o+=`<text x="${ml}" y="${H-4}">${nice(pts[0].date)}</text><text x="${W2-mr}" y="${H-4}" text-anchor="end">${nice(iso(new Date(t1)))}</text>`}
+ else o+=`<text x="${(W2+ml)/2}" y="${H/2}" text-anchor="middle">Your weigh-ins will draw a line here</text>`;
+ s.innerHTML=o}
+const ro=new ResizeObserver(chart);ro.observe($('#wchart'));
+
+/* events */
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='progress')progress();window.scrollTo(0,0)}
+$('.tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.v)});
+$('#days').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;cur=+b.dataset.d;nav();render()});
+$('#day').addEventListener('click',ev=>{const s=ev.target.closest('.set');
+ if(s){const j=+s.dataset.j,k=key(cur,j),a=S.d[k]||[];a[+s.dataset.s]=!a[+s.dataset.s];S.d[k]=a;logSession();save();const y=window.scrollY;render();window.scrollTo(0,y);
+  const e=W[cur].x[j];if(a[+s.dataset.s]&&e[4]&&a.filter(Boolean).length<e[2])startT(e[4]);return}
+ const r=ev.target.closest('.rb');if(r){startT(+r.dataset.r);return}
+ if(ev.target.id==='rst'){W[cur].x.forEach((_,j)=>delete S.d[key(cur,j)]);logSession();save();render()}});
+$('#day').addEventListener('change',ev=>{const i=ev.target.closest('.wt');if(!i)return;const n=i.dataset.n,v=parseFloat(i.value);S.w[n]=i.value;
+ const h=S.lifts[n]=S.lifts[n]||[];const last=h[h.length-1];
+ if(v>0){if(last&&last.date===TODAY)last.kg=v;else h.push({date:TODAY,kg:v})}else if(last&&last.date===TODAY)h.pop();save()});
+let tid=null,end=0;
+function startT(sec){clearInterval(tid);end=Date.now()+sec*1000;$('#tl').textContent='Resting…';$('#tmr').classList.add('on');run();tid=setInterval(run,250)}
+function run(){const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('#tt').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ if(!left){clearInterval(tid);$('#tl').textContent='Time’s up: next set!';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(Date.now()>=end)$('#tmr').classList.remove('on')},5000)}}
+$('#tc').addEventListener('click',()=>{clearInterval(tid);end=0;$('#tmr').classList.remove('on')});
+$('#logf').addEventListener('submit',ev=>{ev.preventDefault();const v=parseFloat($('#logw').value);if(!(v>30&&v<250))return;
+ S.log=S.log.filter(e=>e.date!==TODAY);S.log.push({date:TODAY,kg:Math.round(v*10)/10});S.log.sort((a,b)=>a.date<b.date?-1:1);save();$('#logw').value='';$('#logw').blur();header();progress()});
+$('#logl').addEventListener('click',ev=>{const b=ev.target.closest('[data-del]');if(b){S.log=S.log.filter(e=>e.date!==b.dataset.del);save();header();progress()}});
+$('#exp').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`gym-backup-${TODAY}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+$('#imp').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||typeof o!=='object'||!Array.isArray(o.log))throw 0;
+ if(confirm('Replace the data on this phone with this backup?')){S={w:{},d:{},log:[],lifts:{},sess:{},...o};save();header();progress();render()}}).catch(()=>alert('That file doesn’t look like a Gym Plan backup.'));ev.target.value=''});
+$('#wipe').addEventListener('click',()=>{if(confirm('Delete all your workouts, weights and weigh-ins from this phone?')){S={w:{},d:{},log:[],lifts:{},sess:{}};save();header();progress();render()}});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('#hint').style.display='block';
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+nav();render();header();
+}
+</script>
+</body>
+</html>
