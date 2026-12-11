@@ -1,5 +1,5 @@
 // Offline support: keep the app's files on the phone so it opens without signal.
-const CACHE = 'gym-v2';
+const CACHE = 'gym-v3';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png',

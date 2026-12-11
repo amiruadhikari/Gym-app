@@ -72,6 +72,18 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .fin b{font:700 22px "Barlow Condensed"}
 @media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr)}.fig2{max-width:210px;width:100%;justify-self:center}}
 
+/* phase + mini blocks */
+.phase{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 16px 0;padding:4px;background:var(--card);border-radius:14px}
+.phase button{min-height:52px;border:0;border-radius:10px;background:none;font:700 18px/1.1 "Barlow Condensed";color:var(--mut)}
+.phase small{display:block;font:600 13px Barlow}
+.phase button[aria-pressed=true]{background:var(--blue);color:#fff}
+.sh{font-size:26px;margin:18px 0 10px}
+.mblock{background:var(--card);border-radius:16px;padding:14px;margin:14px 0}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.mhead h3{font-size:24px}.mhead p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.mt{display:flex;flex-direction:column;gap:2px;font-size:14px}.mt .fig2{margin-bottom:4px}.mt b{font-size:15px;line-height:1.25}.mt .rx{margin:0;font-size:14px}.mt small{color:var(--mut);line-height:1.35}
+@media(max-width:600px){.mt .fig2{max-width:none}}
+
 /* progress + guide */
 .sec{margin-bottom:22px}.sec>h2{font-size:28px;margin-bottom:10px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -114,6 +126,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 </div></header>
 
 <section class="view on" id="v-workout">
+  <div class="phase" role="group" aria-label="Plan phase"><button type="button" data-ph="base">Weeks 1–3<small>Build fitness</small></button><button type="button" data-ph="main">Week 4+<small>Main plan</small></button></div>
   <nav class="days scroll" id="days" aria-label="Training days"></nav>
   <div class="pad"><div class="wrap">
     <p class="hint" id="hint">To install: tap <b>Share</b> then <b>Add to Home Screen</b>. Your progress is saved on this phone.</p>
@@ -147,7 +160,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
       <p style="margin:0"><span class="big">2,000–2,200</span> kcal a day<br><span class="big">130–150 g</span> protein a day<br><span class="big">8–10k</span> steps a day</p>
       <ul><li>If the weekly average hasn't dropped after 2–3 weeks, cut about 150 kcal.</li><li>Aim to lose 0.5–0.75 kg a week.</li></ul></div>
     <div class="card"><h3>Each session</h3><ul>
-      <li>5 min warm-up, then 1–2 light sets of the first exercise.</li>
+      <li>Do the warm-up before every session and the stretches after.</li><li>In the main plan, also do 1–2 light sets of your first exercise.</li>
       <li>Lifting takes about 45 min; finish with a 10–15 min incline walk.</li>
       <li>Short on time? Skip the walk, not the weights.</li></ul></div>
     <div class="card"><h3>Every 4 weeks</h3><ul>
@@ -193,9 +206,25 @@ calf:{toe:1,pr:['db'],a:{p:[100,82],t:0,f:[[100,146],[100,146]],h:[[100,86],[100
 backext:{hr:1,k:[[0,1],[0,1]],s:[['L',62,148,100,100],['L',40,148,62,148],['c',101,94,7],['c',40,128,5]],a:{p:[100,86],t:150,f:[[42,122],[42,122]],h:[[0,0],[0,0]]},b:{t:95}},
 kneeraise:{nf:1,k:[[1,-1],[1,-1]],s:[['L',70,4,130,4]],a:{p:[100,96],t:0,f:[[100,164],[100,164]],h:[[100,4],[100,4]]},b:{p:[98,92],t:-6,f:[[128,104],[128,104]]}},
 pushup:{k:[[0,1],[0,1]],e:[[-1,-.4],[-1,-.4]],a:{p:[86,116],t:70,f:[[24,146],[24,146]],h:[[140,146],[140,146]]},b:{p:[86,132],t:82}},
+bwsquat:{a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[148,40],[148,40]]},b:{p:[80,114],t:35,h:[[152,80],[152,80]]}},
+boxsquat:{s:[['r',54,118,28,28]],a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[148,40],[148,40]]},b:{p:[78,114],t:35,h:[[150,80],[150,80]]}},
+goodmorning:{hr:1,a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[0,0],[0,0]]},b:{p:[86,84],t:70}},
+armcircle:{T:1.2,k:[[-1,0],[1,0]],a:{p:[100,82],t:0,w:14,f:[[92,146],[108,146]],h:[[40,28],[160,28]]},b:{h:[[40,50],[160,50]]}},
+legswing:{T:1.8,s:[['r',150,20,6,130]],a:{p:[100,82],t:0,f:[[134,124],[100,146]],h:[[146,64],[146,64]]},b:{f:[[70,130],[100,146]]}},
+kneehug:{T:2.2,k:[[1,-1],[1,0]],a:{p:[100,82],t:0,f:[[100,146],[100,146]],h:[[102,86],[102,86]]},b:{f:[[106,112],[100,146]],h:[[124,84],[124,84]]}},
+bridge:{k:[[0,-1],[0,-1]],a:{p:[90,140],t:-92,f:[[118,146],[118,146]],h:[[94,148],[94,148]]},b:{p:[96,122],t:-112}},
+incpush:{e:[[-1,-.3],[-1,-.3]],k:[[0,1],[0,1]],s:[['r',128,116,44,6],['r',134,122,5,24],['r',162,122,5,24]],a:{p:[80,108],t:55,f:[[30,146],[30,146]],h:[[140,114],[140,114]]},b:{p:[86,118],t:62}},
+bike:{spin:1,T:1.4,k:[[1,-.2],[1,-.2]],pr:['crank'],s:[['L',88,100,100,130],['L',100,130,136,74],['L',80,98,96,98],['c',100,130,5]],a:{p:[90,94],t:25,f:[[114,130],[86,130]],h:[[136,72],[136,72]]},b:{}},
+calfstretch:{T:3.6,s:[['r',150,10,6,140]],a:{p:[110,86],t:20,f:[[126,146],[84,146]],h:[[150,50],[150,50]]},b:{p:[114,88]}},
+quadstretch:{T:3.6,k:[[.2,1],[1,0]],s:[['r',140,10,6,140]],a:{p:[100,82],t:4,f:[[80,94],[100,146]],h:[[80,96],[138,60]]},b:{p:[100,83],t:6}},
+hamstretch:{T:3.6,k:[[0,-1],[0,-1]],a:{p:[70,140],t:25,f:[[138,146],[96,146]],h:[[118,130],[118,130]]},b:{t:50,h:[[130,140],[130,140]]}},
+hipflexor:{T:3.6,hr:1,k:[[1,-.3],[0,1]],a:{p:[90,112],t:-3,f:[[124,146],[52,146]],h:[[0,0],[0,0]]},b:{p:[96,114],t:-6}},
+chesstretch:{T:3.6,e:[[0,-1],[0,1]],s:[['r',56,10,6,140]],a:{p:[100,82],t:0,f:[[100,146],[100,146]],h:[[62,40],[102,86]]},b:{t:7}},
+shoulderstretch:{T:3.6,k:[[-1,0],[1,0]],a:{p:[100,82],t:0,w:14,f:[[92,146],[108,146]],h:[[124,48],[108,52]]},b:{h:[[128,46],[110,50]]}},
+childpose:{T:4,k:[[1,.5],[1,.5]],a:{p:[70,130],t:100,f:[[66,146],[66,146]],h:[[160,146],[160,146]]},b:{p:[70,128],t:96}},
 cardio:{T:1.3,e:[[-.2,1],[-.2,1]],s:[['r',50,150,110,6]],a:{p:[100,82],t:6,f:[[116,146],[86,146]],h:[[112,80],[88,84]]},b:{f:[[86,146],[116,146]],h:[[88,84],[112,80]]}}
 };
-const W=[
+const WM=[
 {d:'Mon',n:'Upper A',f:'Back, chest, shoulders, arms',fin:'10–15 min incline walk',x:[
  ['Lat pulldown','pulldown',3,'8–12',90,['Chest up, pull the bar to your upper chest','Drive your elbows down to your sides','Let it rise slowly, no swinging']],
  ['Dumbbell bench press','bench',3,'8–12',90,['Feet flat, shoulder blades squeezed together','Lower to chest level, elbows at about 45°','Press up and slightly in']],
@@ -235,6 +264,36 @@ const W=[
  ['Optional walk','cardio',1,'20–30 min',0,['Only if you feel like it','Gentle stretching is fine too','Sleep well: it’s when you recover']]]}
 ];
 
+const WB=[
+{d:'Mon',n:'Cardio + core',f:'Steady cardio, then easy core work',x:[
+ ['Incline treadmill walk','cardio',1,['20 min','25 min','30 min'],0,['Incline 3–6%, about 4.5–5.5 km/h','You can talk, but not sing','Try not to hold the handrails']],
+ ['Glute bridge','bridge',2,'12–15',60,['Feet flat, knees bent','Squeeze your glutes and lift your hips','Lower slowly'],1],
+ ['Plank (knees down is fine)','plank',2,'15–30 s',45,['Elbows under shoulders','Straight line from head to knees or heels','Keep breathing'],1]]},
+{d:'Tue',n:'Bike + intro strength',f:'Cardio plus light, easy strength',x:[
+ ['Stationary bike','bike',1,['15 min','18 min','20 min'],0,['Seat at hip height when standing next to it','Easy pace; last 3 min a bit harder','Smooth circles with your legs']],
+ ['Box squat','boxsquat',2,'10',60,['Sit back to a bench, then stand up','Arms forward for balance','Push through your whole foot'],1],
+ ['Incline push-up','incpush',2,'8–10',60,['Hands on a bench or bar','Body in one straight line','Lower your chest to the bench'],1],
+ ['Lat pulldown (light)','pulldown',2,'10–12',60,['Pick a light, easy weight','Pull the bar to your upper chest','Control it back up']],
+ ['Glute bridge','bridge',2,'12–15',60,['Feet flat, knees bent','Squeeze your glutes at the top','Lower slowly'],1]]},
+{d:'Wed',n:'Active rest',f:'Recovery day',rest:1,x:[
+ ['Easy walk','cardio',1,'20–30 min',0,['Comfortable pace','Outside or on the treadmill','Counts toward your daily steps']]]},
+{d:'Thu',n:'Cardio + core',f:'Steady cardio, then easy core work',x:[
+ ['Cross-trainer (elliptical)','cardio',1,['15 min','20 min','25 min'],0,['Low impact, easy on the knees','Steady pace you can keep going','Use the handles to work your arms too']],
+ ['Glute bridge','bridge',2,'12–15',60,['Feet flat, knees bent','Squeeze your glutes and lift your hips','Lower slowly'],1],
+ ['Plank (knees down is fine)','plank',2,'15–30 s',45,['Elbows under shoulders','Squeeze your glutes','Keep breathing'],1]]},
+{d:'Fri',n:'Walk intervals + intro strength',f:'Cardio plus light, easy strength',x:[
+ ['Treadmill intervals','cardio',1,['5 rounds','6 rounds','8 rounds'],0,['1 min brisk walk (or uphill), 1 min easy','Brisk means talking gets hard','Finish with 3 min easy']],
+ ['Box squat','boxsquat',2,'10',60,['Sit back to a bench, then stand up','Arms forward for balance','Push through your whole foot'],1],
+ ['Incline push-up','incpush',2,'8–10',60,['Hands on a bench or bar','Body in one straight line','Lower your chest to the bench'],1],
+ ['Seated cable row (light)','row',2,'10–12',60,['Sit tall','Pull the handle to your belly','Squeeze your shoulder blades']],
+ ['Calf raise','calf',2,'12–15',45,['Hold something for balance','Rise as high as you can','Lower slowly'],1]]},
+{d:'Sat',n:'Long easy cardio',f:'One longer, easy session',x:[
+ ['Mix bike, walk and cross-trainer','bike',1,['30 min','35 min','40 min'],0,['Split the time across 2–3 machines','Easy, steady pace the whole way','A podcast or music helps']]]},
+{d:'Sun',n:'Rest',f:'Full rest',rest:1,x:[
+ ['Optional walk','cardio',1,'20–30 min',0,['Only if you feel like it','Gentle stretching is fine too','Sleep well: it’s when you recover']]]}
+];
+const WU=[['Easy bike or walk','cardio','3–5 min','Start slow and build to a brisk pace'],['Arm circles','armcircle','10 each way','Small circles, getting bigger'],['Leg swings','legswing','10 each leg','Hold the wall, swing front to back'],['Bodyweight squats','bwsquat','10','Slow, sit back, chest up'],['Knee hugs','kneehug','8 each leg','Pull your knee to your chest, stand tall'],['Hip hinges','goodmorning','10','Hands on chest, push your hips back']];
+const CD=[['Calf stretch','calfstretch','30 s each leg','Back heel down, lean into the wall'],['Quad stretch','quadstretch','30 s each leg','Knees together, hold the wall'],['Hamstring stretch','hamstretch','30 s each leg','Reach toward your toes, keep your back long'],['Hip flexor stretch','hipflexor','30 s each side','Squeeze your glute, push your hips forward'],['Chest stretch','chesstretch','30 s each side','Arm on the wall, turn away gently'],['Shoulder stretch','shoulderstretch','30 s each arm','Pull your arm across your chest'],['Child’s pose','childpose','45 s','Sit back on your heels and breathe slowly']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -247,7 +306,11 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const now=new Date(),TODAY=iso(now),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)),wk=iso(mon);
 const today=(now.getDay()+6)%7;let cur=today;
-const key=(i,j)=>`${wk}|${i}|${j}`;
+if(S.phase!=='main')S.phase='base';
+if(!S.baseStart)S.baseStart=TODAY;
+let W=S.phase==='main'?WM:WB;
+const baseWeek=()=>Math.floor((pd(TODAY)-pd(S.baseStart))/864e5/7)+1;
+const key=(i,j)=>`${wk}|${S.phase}|${i}|${j}`;
 
 /* stick-figure engine */
 const lp=(a,b,p)=>typeof a==='number'?a+(b-a)*p:a.map((v,i)=>lp(v,b[i],p));
@@ -257,9 +320,10 @@ function ik(a,b,l1,l2,pr){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;c
  const s1=(c1[0]-a[0])*pr[0]+(c1[1]-a[1])*pr[1],s2=(c2[0]-a[0])*pr[0]+(c2[1]-a[1])*pr[1];
  return[s1>=s2?c1:c2,[a[0]+ux*d,a[1]+uy*d]]}
 const pl=(pts,c)=>`<polyline class="${c}" points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"/>`;
-function draw(svg,p){
+function draw(svg,p,ph){
  const D=A[svg.dataset.a],a=D.a,b={...a,...D.b},P={};
  for(const k of['p','t','w','f','h'])P[k]=lp(a[k]??0,b[k]??0,p);
+ if(D.spin){const th=(ph||0)*2*Math.PI,c=Math.cos(th)*14,n=Math.sin(th)*14;P.f=[[100+c,130+n],[100-c,130-n]]}
  const r=P.t*Math.PI/180,w=P.w||0,dir=[Math.sin(r),-Math.cos(r)],hip=P.p,sh=[hip[0]+44*dir[0],hip[1]+44*dir[1]];
  const hips=[[hip[0]-w*.6,hip[1]],[hip[0]+w*.6,hip[1]]],shs=[[sh[0]-w,sh[1]],[sh[0]+w,sh[1]]];
  const head=[sh[0]+dir[0]*14,sh[1]+dir[1]*14],K=D.k||[[1,0],[1,0]],E=D.e||[[0,1],[0,1]];
@@ -277,6 +341,7 @@ function draw(svg,p){
   if(t==='db')for(const q of(w?hand:[hand[0]]))o+=`<rect class="pr" x="${q[0]-10}" y="${q[1]-4}" width="20" height="8" rx="3"/>`;
   if(t==='kb')o+=`<rect class="pr" x="${hand[0][0]-4}" y="${hand[0][1]-6}" width="8" height="22" rx="3"/>`;
   if(t==='bar')o+=`<circle class="pl" cx="${hand[0][0]}" cy="${hand[0][1]}" r="13"/>`;
+  if(t==='crank')o+=pl([P.f[0],P.f[1]],'prL');
   if(t==='pad')o+=`<circle class="pr" cx="${ank[0][0]}" cy="${ank[0][1]}" r="6"/>`;
   if(t==='wbar'){const m=[(hand[0][0]+hand[1][0])/2,hand[0][1]];o+=pl([m,[100,0]],'cb')+pl([[hand[0][0]-8,hand[0][1]],[hand[1][0]+8,hand[1][1]]],'prL')}
   if(t==='cab')o+=pl([hand[0],pr[1]],'cb')+`<circle class="pr" cx="${hand[0][0]}" cy="${hand[0][1]}" r="4"/>`;
@@ -291,22 +356,27 @@ function draw(svg,p){
 /* workout */
 function nav(){$('#days').innerHTML=W.map((x,i)=>`<button type="button" class="chip${i===today?' today':''}" data-d="${i}" aria-pressed="${i===cur}"><b>${x.d}</b><span>${x.n}</span></button>`).join('')}
 function dayCount(i){let t=0,d=0;W[i].x.forEach((e,j)=>{t+=e[2];d+=(S.d[key(i,j)]||[]).filter(Boolean).length});return[d,t]}
+function mini(id,t,sub,L){const k=key(cur,id),dn=!!(S.d[k]||[])[0];
+ return`<div class="mblock"><div class="mhead"><div><h3>${t}</h3><p>${sub}</p></div><button type="button" class="set" data-m="${id}" aria-pressed="${dn}">${dn?'Done ✓':'Mark done'}</button></div><div class="mgrid">${L.map(m=>`<div class="mt"><div class="fig2"><svg viewBox="0 0 200 170" data-a="${m[1]}" role="img" aria-label="Animated demo of ${esc(m[0])}"></svg></div><b>${esc(m[0])}</b><span class="rx">${esc(m[2])}</span><small>${esc(m[3])}</small></div>`).join('')}</div></div>`}
 function render(){const D=W[cur];const[done,tot]=dayCount(cur);
  const cards=D.x.map((e,j)=>{const st=S.d[key(cur,j)]||[];const n=e[2];const dn=st.filter(Boolean).length;
   const btns=n===1?`<button type="button" class="set" data-j="${j}" data-s="0" aria-pressed="${!!st[0]}">${st[0]?'Done ✓':'Mark done'}</button>`:Array.from({length:n},(_,s)=>`<button type="button" class="set" data-j="${j}" data-s="${s}" aria-pressed="${!!st[s]}" aria-label="Set ${s+1}">${st[s]?'✓':'Set '+(s+1)}</button>`).join('');
   const h=S.lifts[e[0]]||[],prev=h.filter(x=>x.date!==TODAY).slice(-1)[0];
-  const tools=e[4]?`${prev?`<p class="last">Last time: ${esc(prev.kg)} kg on ${nice(prev.date)}</p>`:''}<div class="row"><label>Weight <input class="wt" data-n="${esc(e[0])}" type="number" step="0.5" min="0" inputmode="decimal" value="${esc(S.w[e[0]]??'')}" aria-label="${esc(e[0])} weight in kg"> kg</label><button type="button" class="rb" data-r="${e[4]}">Rest ${e[4]} s</button></div>`:'';
-  return`<article class="ex${dn>=n?' done':''}"><div class="fig2"><svg viewBox="0 0 200 170" data-a="${e[1]}" role="img" aria-label="Animated demo of ${esc(e[0])}"></svg></div><div><h3>${esc(e[0])}</h3><p class="rx">${n>1?n+' × ':''}${esc(e[3])}${e[4]?` <span>· rest ${e[4]} s</span>`:''}</p><ul>${e[5].map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="sets">${btns}</div>${tools}</div></article>`}).join('');
- $('#day').innerHTML=`<div class="dhead"><div><h2>${D.d} · ${D.n}</h2><p>${D.f}${D.rest?'':' · about 55–60 min'}</p></div><div class="dp"><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div><small>${done} of ${tot} ${tot===1?'item':'sets'} done this week</small></div></div>`
-  +(D.rest?'':`<p class="note"><b>Warm-up:</b> 5 min easy bike or walk, then 1–2 light sets of the first exercise.</p>`)
-  +`<div class="grid">${cards}</div>`
+  const bw=e[6]===1,dose=Array.isArray(e[3])?e[3][Math.min(baseWeek(),3)-1]+` <span>· week ${Math.min(baseWeek(),3)} (${e[3].join(' → ')})</span>`:esc(e[3]);
+  const tools=bw&&e[4]?`<div class="row"><button type="button" class="rb" data-r="${e[4]}">Rest ${e[4]} s</button></div>`:e[4]?`${prev?`<p class="last">Last time: ${esc(prev.kg)} kg on ${nice(prev.date)}</p>`:''}<div class="row"><label>Weight <input class="wt" data-n="${esc(e[0])}" type="number" step="0.5" min="0" inputmode="decimal" value="${esc(S.w[e[0]]??'')}" aria-label="${esc(e[0])} weight in kg"> kg</label><button type="button" class="rb" data-r="${e[4]}">Rest ${e[4]} s</button></div>`:'';
+  return`<article class="ex${dn>=n?' done':''}"><div class="fig2"><svg viewBox="0 0 200 170" data-a="${e[1]}" role="img" aria-label="Animated demo of ${esc(e[0])}"></svg></div><div><h3>${esc(e[0])}</h3><p class="rx">${n>1?n+' × ':''}${dose}${e[4]?` <span>· rest ${e[4]} s</span>`:''}</p><ul>${e[5].map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="sets">${btns}</div>${tools}</div></article>`}).join('');
+ $('#day').innerHTML=`<div class="dhead"><div><h2>${D.d} · ${D.n}</h2><p>${D.f}${D.rest?'':S.phase==='main'?' · about 55–60 min':' · about 45–60 min'}</p></div><div class="dp"><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div><small>${done} of ${tot} ${tot===1?'item':'sets'} done this week</small></div></div>`
+  +(S.phase==='base'?`<p class="note">${baseWeek()<=3?`<b>Build-fitness phase · week ${baseWeek()} of 3.</b> Keep every session easy to moderate: you should finish feeling like you could do a bit more.`:`<b>You’ve done 3 weeks!</b> When you feel ready, switch to the main plan above.`}</p>`:'')
+  +(D.rest?'':mini('wu','Warm-up','5–8 min, before anything else',WU))
+  +`<h3 class="sh">${D.rest?'Today':'Workout'}</h3><div class="grid">${cards}</div>`
+  +(D.rest?'':mini('cd','Cool-down stretches','5–8 min, hold each stretch, no bouncing',CD))
   +`<div class="fin"><span>${D.fin?`<b>Finisher</b> · ${D.fin}`:'<b>Recovery</b> · eat your protein and get to bed on time'}</span><button type="button" class="ghost" id="rst">Reset this day</button></div>`;
- live.clear();io.disconnect();document.querySelectorAll('#day svg').forEach(s=>{draw(s,red?1:0);if(!red)io.observe(s)})}
+ live.clear();io.disconnect();document.querySelectorAll('#day svg').forEach(s=>{draw(s,red?1:0,0);if(!red)io.observe(s)})}
 function logSession(){const[d,t]=dayCount(cur);if(d>0)S.sess[TODAY]={day:W[cur].d,done:d,tot:t};else if(S.sess[TODAY]&&S.sess[TODAY].day===W[cur].d)delete S.sess[TODAY]}
 
 const red=matchMedia('(prefers-reduced-motion: reduce)').matches;const live=new Set();
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?live.add(e.target):live.delete(e.target)));
-function loop(ts){if(!document.hidden)for(const s of live){if(!s.isConnected){live.delete(s);continue}const T=(A[s.dataset.a].T||2.6)*1000;draw(s,(1-Math.cos(2*Math.PI*ts/T))/2)}requestAnimationFrame(loop)}
+function loop(ts){if(!document.hidden)for(const s of live){if(!s.isConnected){live.delete(s);continue}const T=(A[s.dataset.a].T||2.6)*1000;draw(s,(1-Math.cos(2*Math.PI*ts/T))/2,(ts%T)/T)}requestAnimationFrame(loop)}
 if(!red)requestAnimationFrame(loop);
 
 /* progress */
@@ -346,11 +416,12 @@ const ro=new ResizeObserver(chart);ro.observe($('#wchart'));
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='progress')progress();window.scrollTo(0,0)}
 $('.tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.v)});
 $('#days').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;cur=+b.dataset.d;nav();render()});
-$('#day').addEventListener('click',ev=>{const s=ev.target.closest('.set');
+$('#day').addEventListener('click',ev=>{const m=ev.target.closest('[data-m]');if(m){const k=key(cur,m.dataset.m);S.d[k]=[!(S.d[k]||[])[0]];save();const y=window.scrollY;render();window.scrollTo(0,y);return}
+ const s=ev.target.closest('.set');
  if(s){const j=+s.dataset.j,k=key(cur,j),a=S.d[k]||[];a[+s.dataset.s]=!a[+s.dataset.s];S.d[k]=a;logSession();save();const y=window.scrollY;render();window.scrollTo(0,y);
   const e=W[cur].x[j];if(a[+s.dataset.s]&&e[4]&&a.filter(Boolean).length<e[2])startT(e[4]);return}
  const r=ev.target.closest('.rb');if(r){startT(+r.dataset.r);return}
- if(ev.target.id==='rst'){W[cur].x.forEach((_,j)=>delete S.d[key(cur,j)]);logSession();save();render()}});
+ if(ev.target.id==='rst'){W[cur].x.forEach((_,j)=>delete S.d[key(cur,j)]);delete S.d[key(cur,'wu')];delete S.d[key(cur,'cd')];logSession();save();render()}});
 $('#day').addEventListener('change',ev=>{const i=ev.target.closest('.wt');if(!i)return;const n=i.dataset.n,v=parseFloat(i.value);S.w[n]=i.value;
  const h=S.lifts[n]=S.lifts[n]||[];const last=h[h.length-1];
  if(v>0){if(last&&last.date===TODAY)last.kg=v;else h.push({date:TODAY,kg:v})}else if(last&&last.date===TODAY)h.pop();save()});
@@ -369,7 +440,9 @@ $('#wipe').addEventListener('click',()=>{if(confirm('Delete all your workouts, w
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('#hint').style.display='block';
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-nav();render();header();
+function phaseUI(){document.querySelectorAll('.phase button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ph===S.phase))}
+$('.phase').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.ph===S.phase)return;S.phase=b.dataset.ph;W=S.phase==='main'?WM:WB;save();phaseUI();nav();render()});
+phaseUI();nav();render();header();
 }
 </script>
 </body>
