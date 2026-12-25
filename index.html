@@ -52,11 +52,6 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .ex{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;background:var(--card);border-radius:16px;padding:14px}
 .ex.done{outline:2px solid var(--blue)}
 .fig2{background:var(--bg);border-radius:12px;aspect-ratio:200/170;align-self:start}
-.fig2 svg{width:100%;height:100%;display:block}
-.fig2 polyline{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.fig2 .nr{stroke:var(--ink)}.fig2 .fr{stroke:var(--far)}.fig2 .to{stroke:var(--ink);stroke-width:10}.fig2 .h{fill:var(--ink)}
-.fig2 .tq{fill:var(--ink)}.fig2 .eq{fill:var(--eq)}.fig2 .eqL{stroke:var(--eq);stroke-width:6}.fig2 .fl{stroke:var(--line);stroke-width:2}
-.fig2 .pr{fill:var(--blue)}.fig2 .prL{stroke:var(--blue);stroke-width:4}.fig2 .pl{fill:var(--blue);stroke:var(--ink);stroke-width:2}.fig2 .cb{stroke:var(--mut);stroke-width:1.5}
 .ex h3{font-size:24px}.rx{margin:2px 0 6px;font-weight:600;color:var(--blue)}.rx span{color:var(--mut);font-weight:400}
 .ex ul{margin:0 0 10px;padding-left:18px;font-size:15px}.ex li{margin:2px 0}
 .last{font-size:14px;color:var(--mut);margin:-4px 0 8px}
@@ -87,7 +82,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 /* real demos */
 .fig2{position:relative;overflow:hidden;background:var(--tile);padding:0;border:0;display:block;width:100%;cursor:zoom-in;color:inherit}
 .fig2 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.fig2.stick canvas,.fig2:not(.stick) svg{display:none}.fig2.stick{background:var(--bg)}
+.fig2 .msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px;padding:10px;font:600 14px/1.3 Barlow;color:#5d5660}.fig2 .msg small{font:400 12px Barlow;color:#6d6570}
 .fig2 .zi{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.8);display:grid;place-items:center}.fig2 .zi svg{display:block;width:15px;height:15px;fill:none;stroke:#333;stroke-width:2.2;stroke-linecap:round}
 .mt .zi{display:none}
 .zoom{position:fixed;inset:0;z-index:30;background:rgba(10,10,16,.72);display:none;align-items:center;justify-content:center;padding:16px}.zoom.on{display:flex}
@@ -199,50 +194,6 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 
 <script>
 {
-const A={
-squat:{pr:['kb'],a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[114,50],[114,50]]},b:{p:[80,114],t:35,h:[[120,88],[120,88]]}},
-legpress:{k:[[-.4,-1],[-.4,-1]],pr:['plat'],s:[['L',30,100,92,130],['L',60,118,60,148]],nf:0,a:{p:[80,120],t:-55,f:[[112,100],[112,100]],h:[[84,122],[84,122]]},b:{f:[[138,86],[138,86]]}},
-hinge:{pr:['bar'],a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[102,84],[102,84]]},b:{p:[84,84],t:75,h:[[128,120],[128,120]]}},
-lunge:{k:[[1,0],[.3,1]],pr:['db'],a:{p:[100,82],t:0,f:[[120,146],[78,146]],h:[[100,86],[100,86]]},b:{p:[98,112],f:[[120,146],[72,146]],h:[[98,116],[98,116]]}},
-bulg:{k:[[1,0],[0,1]],pr:['db'],s:[['r',30,118,40,28]],a:{p:[96,84],t:5,f:[[118,146],[60,116]],h:[[100,88],[100,88]]},b:{p:[92,114],t:10,h:[[100,118],[100,118]]}},
-bench:{k:[[.3,-1],[.3,-1]],e:[[-.3,1],[-.3,1]],pr:['db'],s:[['r',44,116,92,7],['r',54,123,5,23],['r',122,123,5,23]],a:{p:[66,112],t:90,f:[[40,146],[40,146]],h:[[110,64],[110,64]]},b:{h:[[112,100],[112,100]]}},
-incline:{k:[[.3,-1],[.3,-1]],e:[[-.5,1],[-.5,1]],pr:['db'],s:[['L',64,121,104,97],['L',40,122,72,122],['r',60,124,5,22]],a:{p:[70,114],t:58,f:[[40,146],[40,146]],h:[[120,44],[120,44]]},b:{h:[[116,84],[116,84]]}},
-ohp:{k:[[1,-.3],[1,-.3]],e:[[.2,1],[.2,1]],pr:['db'],s:[['r',76,116,40,6],['r',93,122,6,24],['L',84,116,84,56]],a:{p:[96,112],t:0,f:[[126,146],[126,146]],h:[[106,58],[106,58]]},b:{h:[[100,20],[100,20]]}},
-lateral:{k:[[-1,0],[1,0]],pr:['db'],a:{p:[100,82],t:0,w:14,f:[[92,146],[108,146]],h:[[84,86],[116,86]]},b:{h:[[40,48],[160,48]]}},
-pulldown:{k:[[-1,0],[1,0]],e:[[-1,.6],[1,.6]],pr:['wbar'],s:[['r',78,116,44,6],['r',97,122,6,24]],a:{p:[100,112],t:0,w:14,f:[[86,146],[114,146]],h:[[72,22],[128,22]]},b:{h:[[72,66],[128,66]]}},
-pullup:{nf:1,k:[[-.3,0],[.3,0]],e:[[-1,.4],[1,.4]],s:[['L',40,12,160,12]],a:{p:[100,102],t:0,w:14,f:[[92,160],[108,160]],h:[[70,12],[130,12]]},b:{p:[100,72],f:[[92,130],[108,130]]}},
-row:{k:[[0,-1],[0,-1]],e:[[-1,0],[-1,0]],pr:[['cab',[164,104]]],s:[['r',40,122,60,6],['r',66,128,6,18],['L',134,104,134,134]],a:{p:[70,118],t:12,f:[[126,120],[126,120]],h:[[116,100],[116,100]]},b:{t:-8,h:[[84,100],[84,100]]}},
-bentrow:{e:[[-.6,-1],[-.6,-1]],pr:['db'],a:{p:[82,84],t:70,f:[[100,146],[100,146]],h:[[122,118],[122,118]]},b:{h:[[106,92],[106,92]]}},
-fly:{k:[[-1,0],[1,0]],e:[[-1,.3],[1,.3]],pr:[['cab2',[[10,28],[190,28]]]],a:{p:[100,82],t:0,w:14,f:[[92,146],[108,146]],h:[[40,52],[160,52]]},b:{h:[[96,74],[104,74]]}},
-pushdown:{e:[[-.2,1],[-.2,1]],pr:[['cab',[124,0]]],a:{p:[100,82],t:8,f:[[100,146],[100,146]],h:[[118,54],[118,54]]},b:{h:[[112,86],[112,86]]}},
-curl:{e:[[-.1,1],[-.1,1]],pr:['db'],a:{p:[100,82],t:0,f:[[100,146],[100,146]],h:[[102,86],[102,86]]},b:{h:[[112,44],[112,44]]}},
-facepull:{e:[[-1,.2],[-1,.2]],pr:[['cab',[184,38]]],a:{p:[100,82],t:-5,f:[[96,146],[108,146]],h:[[142,40],[142,40]]},b:{h:[[108,30],[108,30]]}},
-plank:{T:3.6,k:[[0,1],[0,1]],e:[[-.3,1],[-.3,1]],a:{p:[88,126],t:76,f:[[24,146],[24,146]],h:[[154,145],[154,145]]},b:{p:[88,122]}},
-hipthrust:{k:[[.3,-1],[.3,-1]],pr:['bar'],s:[['r',14,108,40,38]],a:{p:[90,134],t:-51,f:[[124,146],[124,146]],h:[[92,128],[92,128]]},b:{p:[98,108],t:-86,h:[[100,102],[100,102]]}},
-legcurl:{k:[[0,1],[0,1]],pr:['pad'],s:[['r',20,112,120,6],['r',30,118,5,28],['r',124,118,5,28]],a:{p:[82,106],t:-90,f:[[148,108],[148,108]],h:[[30,124],[30,124]]},b:{f:[[108,74],[108,74]]}},
-legext:{k:[[1,-1],[1,-1]],pr:['pad'],s:[['r',66,116,50,6],['L',70,116,62,64],['r',88,122,6,24]],a:{p:[90,112],t:-10,f:[[112,146],[112,146]],h:[[88,120],[88,120]]},b:{f:[[154,100],[154,100]]}},
-calf:{toe:1,pr:['db'],a:{p:[100,82],t:0,f:[[100,146],[100,146]],h:[[100,86],[100,86]]},b:{p:[100,74],f:[[100,138],[100,138]],h:[[100,78],[100,78]]}},
-backext:{hr:1,k:[[0,1],[0,1]],s:[['L',62,148,100,100],['L',40,148,62,148],['c',101,94,7],['c',40,128,5]],a:{p:[100,86],t:150,f:[[42,122],[42,122]],h:[[0,0],[0,0]]},b:{t:95}},
-kneeraise:{nf:1,k:[[1,-1],[1,-1]],s:[['L',70,4,130,4]],a:{p:[100,96],t:0,f:[[100,164],[100,164]],h:[[100,4],[100,4]]},b:{p:[98,92],t:-6,f:[[128,104],[128,104]]}},
-pushup:{k:[[0,1],[0,1]],e:[[-1,-.4],[-1,-.4]],a:{p:[86,116],t:70,f:[[24,146],[24,146]],h:[[140,146],[140,146]]},b:{p:[86,132],t:82}},
-bwsquat:{a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[148,40],[148,40]]},b:{p:[80,114],t:35,h:[[152,80],[152,80]]}},
-boxsquat:{s:[['r',54,118,28,28]],a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[148,40],[148,40]]},b:{p:[78,114],t:35,h:[[150,80],[150,80]]}},
-goodmorning:{hr:1,a:{p:[100,80],t:0,f:[[100,146],[100,146]],h:[[0,0],[0,0]]},b:{p:[86,84],t:70}},
-armcircle:{T:1.2,k:[[-1,0],[1,0]],a:{p:[100,82],t:0,w:14,f:[[92,146],[108,146]],h:[[40,28],[160,28]]},b:{h:[[40,50],[160,50]]}},
-legswing:{T:1.8,s:[['r',150,20,6,130]],a:{p:[100,82],t:0,f:[[134,124],[100,146]],h:[[146,64],[146,64]]},b:{f:[[70,130],[100,146]]}},
-kneehug:{T:2.2,k:[[1,-1],[1,0]],a:{p:[100,82],t:0,f:[[100,146],[100,146]],h:[[102,86],[102,86]]},b:{f:[[106,112],[100,146]],h:[[124,84],[124,84]]}},
-bridge:{k:[[0,-1],[0,-1]],a:{p:[90,140],t:-92,f:[[118,146],[118,146]],h:[[94,148],[94,148]]},b:{p:[96,122],t:-112}},
-incpush:{e:[[-1,-.3],[-1,-.3]],k:[[0,1],[0,1]],s:[['r',128,116,44,6],['r',134,122,5,24],['r',162,122,5,24]],a:{p:[80,108],t:55,f:[[30,146],[30,146]],h:[[140,114],[140,114]]},b:{p:[86,118],t:62}},
-bike:{spin:1,T:1.4,k:[[1,-.2],[1,-.2]],pr:['crank'],s:[['L',88,100,100,130],['L',100,130,136,74],['L',80,98,96,98],['c',100,130,5]],a:{p:[90,94],t:25,f:[[114,130],[86,130]],h:[[136,72],[136,72]]},b:{}},
-calfstretch:{T:3.6,s:[['r',150,10,6,140]],a:{p:[110,86],t:20,f:[[126,146],[84,146]],h:[[150,50],[150,50]]},b:{p:[114,88]}},
-quadstretch:{T:3.6,k:[[.2,1],[1,0]],s:[['r',140,10,6,140]],a:{p:[100,82],t:4,f:[[80,94],[100,146]],h:[[80,96],[138,60]]},b:{p:[100,83],t:6}},
-hamstretch:{T:3.6,k:[[0,-1],[0,-1]],a:{p:[70,140],t:25,f:[[138,146],[96,146]],h:[[118,130],[118,130]]},b:{t:50,h:[[130,140],[130,140]]}},
-hipflexor:{T:3.6,hr:1,k:[[1,-.3],[0,1]],a:{p:[90,112],t:-3,f:[[124,146],[52,146]],h:[[0,0],[0,0]]},b:{p:[96,114],t:-6}},
-chesstretch:{T:3.6,e:[[0,-1],[0,1]],s:[['r',56,10,6,140]],a:{p:[100,82],t:0,f:[[100,146],[100,146]],h:[[62,40],[102,86]]},b:{t:7}},
-shoulderstretch:{T:3.6,k:[[-1,0],[1,0]],a:{p:[100,82],t:0,w:14,f:[[92,146],[108,146]],h:[[124,48],[108,52]]},b:{h:[[128,46],[110,50]]}},
-childpose:{T:4,k:[[1,.5],[1,.5]],a:{p:[70,130],t:100,f:[[66,146],[66,146]],h:[[160,146],[160,146]]},b:{p:[70,128],t:96}},
-cardio:{T:1.3,e:[[-.2,1],[-.2,1]],s:[['r',50,150,110,6]],a:{p:[100,82],t:6,f:[[116,146],[86,146]],h:[[112,80],[88,84]]},b:{f:[[86,146],[116,146]],h:[[88,84],[112,80]]}}
-};
 const WM=[
 {d:'Mon',n:'Upper A',f:'Back, chest, shoulders, arms',fin:'10–15 min incline walk',x:[
  ['Lat pulldown','pulldown',3,'8–12',90,['Chest up, pull the bar to your upper chest','Drive your elbows down to your sides','Let it rise slowly, no swinging']],
@@ -331,47 +282,6 @@ let W=S.phase==='main'?WM:WB;
 const baseWeek=()=>Math.floor((pd(TODAY)-pd(S.baseStart))/864e5/7)+1;
 const key=(i,j)=>`${wk}|${S.phase}|${i}|${j}`;
 
-/* stick-figure engine */
-const lp=(a,b,p)=>typeof a==='number'?a+(b-a)*p:a.map((v,i)=>lp(v,b[i],p));
-function ik(a,b,l1,l2,pr){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;const ux=dx/d,uy=dy/d;d=Math.min(Math.max(d,Math.abs(l1-l2)+2),l1+l2-.5);
- const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x)),px=-uy,py=ux;
- const c1=[a[0]+ux*x+px*h,a[1]+uy*x+py*h],c2=[a[0]+ux*x-px*h,a[1]+uy*x-py*h];
- const s1=(c1[0]-a[0])*pr[0]+(c1[1]-a[1])*pr[1],s2=(c2[0]-a[0])*pr[0]+(c2[1]-a[1])*pr[1];
- return[s1>=s2?c1:c2,[a[0]+ux*d,a[1]+uy*d]]}
-const pl=(pts,c)=>`<polyline class="${c}" points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"/>`;
-function draw(svg,p,ph){
- const D=A[svg.dataset.a],a=D.a,b={...a,...D.b},P={};
- for(const k of['p','t','w','f','h'])P[k]=lp(a[k]??0,b[k]??0,p);
- if(D.spin){const th=(ph||0)*2*Math.PI,c=Math.cos(th)*14,n=Math.sin(th)*14;P.f=[[100+c,130+n],[100-c,130-n]]}
- const r=P.t*Math.PI/180,w=P.w||0,dir=[Math.sin(r),-Math.cos(r)],hip=P.p,sh=[hip[0]+44*dir[0],hip[1]+44*dir[1]];
- const hips=[[hip[0]-w*.6,hip[1]],[hip[0]+w*.6,hip[1]]],shs=[[sh[0]-w,sh[1]],[sh[0]+w,sh[1]]];
- const head=[sh[0]+dir[0]*14,sh[1]+dir[1]*14],K=D.k||[[1,0],[1,0]],E=D.e||[[0,1],[0,1]];
- const H=D.hr?shs.map(s=>[s[0]+(hip[0]-sh[0])*.3,s[1]+(hip[1]-sh[1])*.3]):P.h;
- const leg=[0,1].map(i=>ik(hips[i],P.f[i],34,34,K[i])),arm=[0,1].map(i=>ik(shs[i],H[i],26,24,E[i]));
- const hand=arm.map(x=>x[1]),ank=leg.map(x=>x[1]);
- let o=D.nf?'':pl([[8,150],[192,150]],'fl');
- for(const s of D.s||[])o+=s[0]==='r'?`<rect class="eq" x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="2"/>`:s[0]==='c'?`<circle class="eq" cx="${s[1]}" cy="${s[2]}" r="${s[3]}"/>`:pl([[s[1],s[2]],[s[3],s[4]]],'eqL');
- const foot=i=>{const q=ank[i];return D.toe?[q[0]+12,148]:w?[q[0]+(i?4:-4),q[1]+2]:[q[0]+10,q[1]+2]};
- const limbs=i=>{const c=(w||!i)?'nr':'fr';return pl([hips[i],leg[i][0],ank[i],foot(i)],c)+pl([shs[i],arm[i][0],hand[i]],c)};
- o+=limbs(1);
- o+=w?`<polygon class="tq" points="${[hips[0],hips[1],shs[1],shs[0]].map(q=>q.join(',')).join(' ')}"/>`+pl([shs[0],shs[1]],'to'):pl([hip,sh],'to');
- o+=`<circle class="h" cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="9"/>`+limbs(0);
- for(const pr of D.pr||[]){const t=Array.isArray(pr)?pr[0]:pr;
-  if(t==='db')for(const q of(w?hand:[hand[0]]))o+=`<rect class="pr" x="${q[0]-10}" y="${q[1]-4}" width="20" height="8" rx="3"/>`;
-  if(t==='kb')o+=`<rect class="pr" x="${hand[0][0]-4}" y="${hand[0][1]-6}" width="8" height="22" rx="3"/>`;
-  if(t==='bar')o+=`<circle class="pl" cx="${hand[0][0]}" cy="${hand[0][1]}" r="13"/>`;
-  if(t==='crank')o+=pl([P.f[0],P.f[1]],'prL');
-  if(t==='pad')o+=`<circle class="pr" cx="${ank[0][0]}" cy="${ank[0][1]}" r="6"/>`;
-  if(t==='wbar'){const m=[(hand[0][0]+hand[1][0])/2,hand[0][1]];o+=pl([m,[100,0]],'cb')+pl([[hand[0][0]-8,hand[0][1]],[hand[1][0]+8,hand[1][1]]],'prL')}
-  if(t==='cab')o+=pl([hand[0],pr[1]],'cb')+`<circle class="pr" cx="${hand[0][0]}" cy="${hand[0][1]}" r="4"/>`;
-  if(t==='cab2')hand.forEach((q,i)=>{o+=pl([q,pr[1][i]],'cb')+`<circle class="pr" cx="${q[0]}" cy="${q[1]}" r="4"/>`});
-  if(t==='plat'){const f=P.f[0],dx=f[0]-hip[0],dy=f[1]-hip[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,c=[f[0]+ux*5,f[1]+uy*5];o+=pl([[c[0]-uy*18,c[1]+ux*18],[c[0]+uy*18,c[1]-ux*18]],'prL')}
- }
- svg.innerHTML=o}
-
-
-
-
 /* workout */
 function nav(){$('#days').innerHTML=W.map((x,i)=>`<button type="button" class="chip${i===today?' today':''}" data-d="${i}" aria-pressed="${i===cur}"><b>${x.d}</b><span>${x.n}</span></button>`).join('')}
 function dayCount(i){let t=0,d=0;W[i].x.forEach((e,j)=>{t+=e[2];d+=(S.d[key(i,j)]||[]).filter(Boolean).length});return[d,t]}
@@ -395,14 +305,27 @@ function logSession(){const[d,t]=dayCount(cur);if(d>0)S.sess[TODAY]={day:W[cur].
 
 const red=matchMedia('(prefers-reduced-motion: reduce)').matches;const live=new Set();
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?live.add(e.target):live.delete(e.target)));
-/* demo player: every clip is a sheet of frames packed in demos.bin; the stick figure is the fallback */
-let DM=null;const IM=new Map(),PK='demos.bin';
-const fig=(a,n,z)=>`<button type="button" class="fig2" data-z="${esc(z||'')}" aria-label="Demo of ${esc(n)}. Tap to enlarge."><canvas width="440" height="374" data-a="${a}"></canvas><svg viewBox="0 0 200 170" data-a="${A[a]?a:'cardio'}" aria-hidden="true"></svg><span class="zi"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span></button>`;
-async function loadDemos(){try{const r=await fetch(PK);if(!r.ok)throw 0;const b=await r.blob(),n=new DataView(await b.slice(0,4).arrayBuffer()).getUint32(0,true),h=JSON.parse(await b.slice(4,4+n).text());for(const k in h)h[k].b=b.slice(4+n+h[k].o,4+n+h[k].o+h[k].l,'image/webp');DM=h}catch(e){DM=false}kick()}
-function sheet(a){const c=DM&&DM[a];if(!c)return null;let m=IM.get(a);if(m){IM.delete(a);IM.set(a,m)}else{m={im:new Image(),ok:false};const u=URL.createObjectURL(c.b);m.im.onload=()=>{m.ok=true;URL.revokeObjectURL(u);if(red)kick()};m.im.onerror=()=>{c.bad=1};m.im.src=u;IM.set(a,m);if(IM.size>16)IM.delete(IM.keys().next().value)}return m.ok?{c,im:m.im}:null}
-function paint(cv,t,still){const a=cv.dataset.a,bx=cv.parentNode;if(DM===false||(DM&&(!DM[a]||DM[a].bad))){bx.classList.add('stick');const s=bx.querySelector('svg'),T=(A[s.dataset.a].T||2.6);draw(s,still?1:(1-Math.cos(2*Math.PI*t/T))/2,(t%T)/T);return}
- const q=sheet(a);if(!q)return;const c=q.c,u=(t/c.T)%1,f=still?(c.loop?0:c.n-1):c.loop?Math.floor(u*c.n)%c.n:Math.round((1-Math.cos(2*Math.PI*u))/2*(c.n-1));
- if(cv._f===f&&cv._a===a)return;cv._f=f;cv._a=a;cv.getContext('2d').drawImage(q.im,f%5*440,Math.floor(f/5)*374,440,374,0,0,440,374)}
+/* demo player: every clip is a sheet of frames packed in demos.bin */
+let DM=null,tries=0,why='';const IM=new Map(),PK='demos.bin';
+const fig=(a,n,z)=>`<button type="button" class="fig2" data-z="${esc(z||'')}" aria-label="Demo of ${esc(n)}. Tap to enlarge."><canvas width="440" height="374" data-a="${a}"></canvas><span class="msg">Loading demo…</span><span class="zi"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span></button>`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function getPack(i){const r=await fetch(i?`${PK}?r=${i}`:PK,i?{cache:'reload'}:{});if(!r.ok)throw new Error('error '+r.status);
+ const u=new Uint8Array(await r.arrayBuffer());if(u.length<9)throw new Error('empty file');
+ const n=new DataView(u.buffer).getUint32(0,true);if(n>u.length)throw new Error('wrong file');
+ const h=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));let end=0;for(const k in h){const c=h[k],s=4+n+c.o;end=Math.max(end,s+c.l);c.u=u.subarray(s,s+c.l)}
+ if(end>u.length)throw new Error('download cut short');return h}
+async function loadDemos(){DM=null;why='';for(let i=0;i<4;i++){try{DM=await getPack(i);break}catch(e){why=String(e&&e.message||e).slice(0,60);await wait(700*(i+1))}}if(!DM)DM=false;kick()}
+function b64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+/* two ways to open each picture, in case a phone refuses one of them */
+function openImg(m,c,way){m.im=new Image();m.im.onload=()=>{m.ok=true;if(red)kick()};m.im.onerror=()=>{if(way<1)openImg(m,c,way+1);else{c.bad=1;why='picture would not open';if(red)kick()}};
+ m.im.src=way?URL.createObjectURL(new Blob([c.u.slice()],{type:'image/webp'})):'data:image/webp;base64,'+b64(c.u)}
+function sheet(a){const c=DM&&DM[a];if(!c)return null;let m=IM.get(a);if(m){IM.delete(a);IM.set(a,m)}else{m={ok:false};IM.set(a,m);openImg(m,c,0);if(IM.size>16)IM.delete(IM.keys().next().value)}return m.ok?{c,im:m.im}:null}
+const failed=a=>DM===false||!!(DM&&(!DM[a]||DM[a].bad));
+function note(cv,t){const s=cv.parentNode.querySelector('.msg');if(s&&cv._m!==t){cv._m=t;s.innerHTML=t;s.style.display=t?'':'none'}}
+function paint(cv,t,still){const a=cv.dataset.a;if(failed(a)){note(cv,`Demo didn’t load<br>Tap to try again<small>${esc(why)}</small>`);return}
+ const q=sheet(a);if(!q){if(cv._f===undefined)note(cv,'Loading demo…');return}
+ const c=q.c,u=(t/c.T)%1,f=still?(c.loop?0:c.n-1):c.loop?Math.floor(u*c.n)%c.n:Math.round((1-Math.cos(2*Math.PI*u))/2*(c.n-1));
+ if(cv._f===f)return;cv._f=f;note(cv,'');cv.getContext('2d').drawImage(q.im,f%5*440,Math.floor(f/5)*374,440,374,0,0,440,374)}
 function kick(){if(red)document.querySelectorAll('#day canvas').forEach(c=>paint(c,0,true))}
 let zt=0,zl=0,slow=false;
 function zoom(b){const c=b.querySelector('canvas'),nm=b.parentNode.querySelector('h3,b'),ul=b.parentNode.querySelector('ul,small');slow=false;zt=0;zl=0;
@@ -455,7 +378,7 @@ const ro=new ResizeObserver(chart);ro.observe($('#wchart'));
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='progress')progress();window.scrollTo(0,0)}
 $('.tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.v)});
 $('#days').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;cur=+b.dataset.d;nav();render()});
-$('#day').addEventListener('click',ev=>{const zb=ev.target.closest('.fig2');if(zb){zoom(zb);return}const m=ev.target.closest('[data-m]');if(m){const k=key(cur,m.dataset.m);S.d[k]=[!(S.d[k]||[])[0]];save();const y=window.scrollY;render();window.scrollTo(0,y);return}
+$('#day').addEventListener('click',ev=>{const zb=ev.target.closest('.fig2');if(zb){const a=zb.querySelector('canvas').dataset.a;if(failed(a)){if(DM)delete DM[a];IM.clear();loadDemos()}else zoom(zb);return}const m=ev.target.closest('[data-m]');if(m){const k=key(cur,m.dataset.m);S.d[k]=[!(S.d[k]||[])[0]];save();const y=window.scrollY;render();window.scrollTo(0,y);return}
  const s=ev.target.closest('.set');
  if(s){const j=+s.dataset.j,k=key(cur,j),a=S.d[k]||[];a[+s.dataset.s]=!a[+s.dataset.s];S.d[k]=a;logSession();save();const y=window.scrollY;render();window.scrollTo(0,y);
   const e=W[cur].x[j];if(a[+s.dataset.s]&&e[4]&&a.filter(Boolean).length<e[2])startT(e[4]);return}
