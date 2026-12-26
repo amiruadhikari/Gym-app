@@ -68,6 +68,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr)}}
 
 /* phase + mini blocks */
+.mvn{display:flex;gap:12px;align-items:center;justify-content:space-between}.mvn .rb,.mvn .ghost{flex:none}.mvb{width:100%;margin:0 0 16px;min-height:48px}
 .phase{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 16px 0;padding:4px;background:var(--card);border-radius:14px}
 .phase button{min-height:52px;border:0;border-radius:10px;background:none;font:700 18px/1.1 "Barlow Condensed";color:var(--mut)}
 .phase small{display:block;font:600 13px Barlow}
@@ -174,7 +175,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
     <div class="card"><h3>Each session</h3><ul>
       <li>Do the warm-up before every session and the stretches after.</li><li>In the main plan, also do 1–2 light sets of your first exercise.</li>
       <li>Lifting takes about 45 min; finish with a 10–15 min incline walk.</li>
-      <li>Short on time? Skip the walk, not the weights.</li></ul></div>
+      <li>Short on time? Skip the walk, not the weights.</li>
+      <li>Tired? Tap <b>Rest today and move the plan</b>. Your workout moves to the next day, and a rest day later in the week makes up for it.</li></ul></div>
     <div class="card"><h3>Every 4 weeks</h3><ul>
       <li>Measure your waist and take progress photos.</li>
       <li>Compare the weekly average weight, not single days.</li>
@@ -283,25 +285,43 @@ const baseWeek=()=>Math.floor((pd(TODAY)-pd(S.baseStart))/864e5/7)+1;
 const key=(i,j)=>`${wk}|${S.phase}|${i}|${j}`;
 
 /* workout */
-function nav(){$('#days').innerHTML=W.map((x,i)=>`<button type="button" class="chip${i===today?' today':''}" data-d="${i}" aria-pressed="${i===cur}"><b>${x.d}</b><span>${x.n}</span></button>`).join('')}
+/* this week's order: which planned day sits on Mon..Sun. Moves are kept as a list so they can be undone */
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DF=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const moves=()=>(S.mv&&S.mv.wk===wk&&S.mv.l)||[];
+const ord=()=>{const l=moves();return l.length?l[l.length-1].o:[0,1,2,3,4,5,6]};
+const pi=(d=cur)=>ord()[d];
+const begun=i=>dayCount(i)[0]>0;
+/* rest on day d: its workout takes the next free day (never one that has passed), and later workouts slide along until a rest day soaks it up */
+function restDay(d){const o=ord().slice(),was=o.slice();let s=Math.max(d+1,today),r=-1,hold=o[d];
+ for(let i=s;i<7;i++)if(W[o[i]].rest){r=i;break}
+ let t;
+ if(r<0){o[d]=6;t=`${DF[d]} is now a rest day. There’s no rest day left this week to move ${W[hold].n} to, so it’s skipped.`}
+ else{const rest=o[r],ch=[];for(let i=s;i<=r;i++){if(i<r&&begun(o[i]))continue;const x=o[i];o[i]=hold;ch.push(`${W[hold].n} is now on ${DF[i]}`);hold=x}o[d]=rest;t=`${DF[d]} is now a rest day. ${ch.join(', ')}.`}
+ S.mv={wk,l:[...moves(),{o,t,d}]};save();cur=d<today&&!W[o[today]].rest?today:d;nav();render();window.scrollTo(0,0)}
+/* the latest workout this week that was never started, offered when today is free */
+const missed=()=>{for(let i=today-1;i>=0;i--)if(!W[pi(i)].rest&&!begun(pi(i)))return i;return -1};
+function nav(){$('#days').innerHTML=DN.map((n,i)=>{const x=W[pi(i)];return`<button type="button" class="chip${i===today?' today':''}" data-d="${i}" aria-pressed="${i===cur}"><b>${n}</b><span>${x.n}</span></button>`}).join('');const c=$('#days').children[cur];if(c)$('#days').scrollLeft=c.offsetLeft-$('#days').offsetLeft-40}
 function dayCount(i){let t=0,d=0;W[i].x.forEach((e,j)=>{t+=e[2];d+=(S.d[key(i,j)]||[]).filter(Boolean).length});return[d,t]}
-function mini(id,t,sub,L){const k=key(cur,id),dn=!!(S.d[k]||[])[0];
+function mini(id,t,sub,L){const k=key(pi(),id),dn=!!(S.d[k]||[])[0];
  return`<div class="mblock"><div class="mhead"><div><h3>${t}</h3><p>${sub}</p></div><button type="button" class="set" data-m="${id}" aria-pressed="${dn}">${dn?'Done ✓':'Mark done'}</button></div><div class="mgrid">${L.map(m=>`<div class="mt">${fig(m[1],m[0])}<b>${esc(m[0])}</b><span class="rx">${esc(m[2])}</span><small>${esc(m[3])}</small></div>`).join('')}</div></div>`}
-function render(){const D=W[cur];const[done,tot]=dayCount(cur);
- const cards=D.x.map((e,j)=>{const st=S.d[key(cur,j)]||[];const n=e[2];const dn=st.filter(Boolean).length;
+function render(){const D=W[pi()];const[done,tot]=dayCount(pi()),mv=moves(),ms=cur===today&&D.rest&&!mv.some(m=>m.d===today)?missed():-1;
+ const cards=D.x.map((e,j)=>{const st=S.d[key(pi(),j)]||[];const n=e[2];const dn=st.filter(Boolean).length;
   const btns=n===1?`<button type="button" class="set" data-j="${j}" data-s="0" aria-pressed="${!!st[0]}">${st[0]?'Done ✓':'Mark done'}</button>`:Array.from({length:n},(_,s)=>`<button type="button" class="set" data-j="${j}" data-s="${s}" aria-pressed="${!!st[s]}" aria-label="Set ${s+1}">${st[s]?'✓':'Set '+(s+1)}</button>`).join('');
   const h=S.lifts[e[0]]||[],prev=h.filter(x=>x.date!==TODAY).slice(-1)[0];
   const bw=e[6]===1,dose=Array.isArray(e[3])?e[3][Math.min(baseWeek(),3)-1]+` <span>· week ${Math.min(baseWeek(),3)} (${e[3].join(' → ')})</span>`:esc(e[3]);
   const tools=bw&&e[4]?`<div class="row"><button type="button" class="rb" data-r="${e[4]}">Rest ${e[4]} s</button></div>`:e[4]?`${prev?`<p class="last">Last time: ${esc(prev.kg)} kg on ${nice(prev.date)}</p>`:''}<div class="row"><label>Weight <input class="wt" data-n="${esc(e[0])}" type="number" step="0.5" min="0" inputmode="decimal" value="${esc(S.w[e[0]]??'')}" aria-label="${esc(e[0])} weight in kg"> kg</label><button type="button" class="rb" data-r="${e[4]}">Rest ${e[4]} s</button></div>`:'';
   return`<article class="ex${dn>=n?' done':''}">${fig(e[1],e[0])}<div><h3>${esc(e[0])}</h3><p class="rx">${n>1?n+' × ':''}${dose}${e[4]?` <span>· rest ${e[4]} s</span>`:''}</p><ul>${e[5].map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="sets">${btns}</div>${tools}</div></article>`}).join('');
- $('#day').innerHTML=`<div class="dhead"><div><h2>${D.d} · ${D.n}</h2><p>${D.f}${D.rest?'':S.phase==='main'?' · about 55–60 min':' · about 45–60 min'}</p></div><div class="dp"><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div><small>${done} of ${tot} ${tot===1?'item':'sets'} done this week</small></div></div>`
+ $('#day').innerHTML=`<div class="dhead"><div><h2>${DN[cur]} · ${D.n}</h2><p>${D.f}${D.rest?'':S.phase==='main'?' · about 55–60 min':' · about 45–60 min'}</p></div><div class="dp"><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div><small>${done} of ${tot} ${tot===1?'item':'sets'} done this week</small></div></div>`
+  +(mv.length?`<div class="note mvn" role="status"><span>${esc(mv[mv.length-1].t)}</span><button type="button" class="ghost" id="undo">Undo</button></div>`:'')
+  +(ms>=0?`<div class="note mvn"><span><b>Rested on ${DF[ms]}?</b> You can do ${esc(W[pi(ms)].n)} today instead.</span><button type="button" class="rb" data-rest="${ms}">Do it today</button></div>`:'')
+  +(!D.rest&&!done?`<button type="button" class="ghost mvb" data-rest="${cur}">${cur===today?'Rest today':'Rest this day'} and move the plan</button>`:'')
   +(S.phase==='base'?`<p class="note">${baseWeek()<=3?`<b>Build-fitness phase · week ${baseWeek()} of 3.</b> Keep every session easy to moderate: you should finish feeling like you could do a bit more.`:`<b>You’ve done 3 weeks!</b> When you feel ready, switch to the main plan above.`}</p>`:'')
   +(D.rest?'':mini('wu','Warm-up','5–8 min, before anything else',WU))
   +`<h3 class="sh">${D.rest?'Today':'Workout'}</h3><div class="grid">${cards}</div>`
   +(D.rest?'':mini('cd','Cool-down stretches','5–8 min, hold each stretch, no bouncing',CD))
   +`<div class="fin"><span>${D.fin?`<b>Finisher</b> · ${D.fin}`:'<b>Recovery</b> · eat your protein and get to bed on time'}</span><button type="button" class="ghost" id="rst">Reset this day</button></div>`;
  live.clear();io.disconnect();if(red)kick();else document.querySelectorAll('#day canvas').forEach(s=>io.observe(s))}
-function logSession(){const[d,t]=dayCount(cur);if(d>0)S.sess[TODAY]={day:W[cur].d,done:d,tot:t};else if(S.sess[TODAY]&&S.sess[TODAY].day===W[cur].d)delete S.sess[TODAY]}
+function logSession(){const[d,t]=dayCount(pi());if(d>0)S.sess[TODAY]={day:W[pi()].d,done:d,tot:t};else if(S.sess[TODAY]&&S.sess[TODAY].day===W[pi()].d)delete S.sess[TODAY]}
 
 const red=matchMedia('(prefers-reduced-motion: reduce)').matches;const live=new Set();
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?live.add(e.target):live.delete(e.target)));
@@ -378,12 +398,14 @@ const ro=new ResizeObserver(chart);ro.observe($('#wchart'));
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='progress')progress();window.scrollTo(0,0)}
 $('.tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.v)});
 $('#days').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;cur=+b.dataset.d;nav();render()});
-$('#day').addEventListener('click',ev=>{const zb=ev.target.closest('.fig2');if(zb){const a=zb.querySelector('canvas').dataset.a;if(failed(a)){if(DM)delete DM[a];IM.clear();loadDemos()}else zoom(zb);return}const m=ev.target.closest('[data-m]');if(m){const k=key(cur,m.dataset.m);S.d[k]=[!(S.d[k]||[])[0]];save();const y=window.scrollY;render();window.scrollTo(0,y);return}
+$('#day').addEventListener('click',ev=>{const zb=ev.target.closest('.fig2');if(zb){const a=zb.querySelector('canvas').dataset.a;if(failed(a)){if(DM)delete DM[a];IM.clear();loadDemos()}else zoom(zb);return}const rd=ev.target.closest('[data-rest]');if(rd){restDay(+rd.dataset.rest);return}
+ if(ev.target.id==='undo'){S.mv={wk,l:moves().slice(0,-1)};save();nav();render();return}
+ const m=ev.target.closest('[data-m]');if(m){const k=key(pi(),m.dataset.m);S.d[k]=[!(S.d[k]||[])[0]];save();const y=window.scrollY;render();window.scrollTo(0,y);return}
  const s=ev.target.closest('.set');
- if(s){const j=+s.dataset.j,k=key(cur,j),a=S.d[k]||[];a[+s.dataset.s]=!a[+s.dataset.s];S.d[k]=a;logSession();save();const y=window.scrollY;render();window.scrollTo(0,y);
-  const e=W[cur].x[j];if(a[+s.dataset.s]&&e[4]&&a.filter(Boolean).length<e[2])startT(e[4]);return}
+ if(s){const j=+s.dataset.j,k=key(pi(),j),a=S.d[k]||[];a[+s.dataset.s]=!a[+s.dataset.s];S.d[k]=a;logSession();save();const y=window.scrollY;render();window.scrollTo(0,y);
+  const e=W[pi()].x[j];if(a[+s.dataset.s]&&e[4]&&a.filter(Boolean).length<e[2])startT(e[4]);return}
  const r=ev.target.closest('.rb');if(r){startT(+r.dataset.r);return}
- if(ev.target.id==='rst'){W[cur].x.forEach((_,j)=>delete S.d[key(cur,j)]);delete S.d[key(cur,'wu')];delete S.d[key(cur,'cd')];logSession();save();render()}});
+ if(ev.target.id==='rst'){W[pi()].x.forEach((_,j)=>delete S.d[key(pi(),j)]);delete S.d[key(pi(),'wu')];delete S.d[key(pi(),'cd')];logSession();save();render()}});
 $('#day').addEventListener('change',ev=>{const i=ev.target.closest('.wt');if(!i)return;const n=i.dataset.n,v=parseFloat(i.value);S.w[n]=i.value;
  const h=S.lifts[n]=S.lifts[n]||[];const last=h[h.length-1];
  if(v>0){if(last&&last.date===TODAY)last.kg=v;else h.push({date:TODAY,kg:v})}else if(last&&last.date===TODAY)h.pop();save()});
